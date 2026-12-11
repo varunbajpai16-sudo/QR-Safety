@@ -1,0 +1,2909 @@
+import React, { useState } from "react";
+import {
+  ShieldCheck,
+  LayoutDashboard,
+  QrCode,
+  Users,
+  Activity,
+  Settings,
+  Bell,
+  Search,
+  Plus,
+  ArrowUpRight,
+  ArrowDownRight,
+  Package,
+  ShoppingBag,
+  Backpack,
+  Watch,
+  KeyRound,
+  Smartphone,
+  MapPin,
+  Clock,
+  ChevronRight,
+  ChevronDown,
+  Menu,
+  X,
+  MoreHorizontal,
+  Eye,
+  Download,
+  Pencil,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  Sparkles,
+  UserRound,
+  LogOut,
+  CalendarDays,
+  Shield,
+  Heart,
+  ScanLine,
+} from "lucide-react";
+
+const initialItems = [
+  {
+    id: 1,
+    name: "Travel Backpack",
+    category: "Personal Belongings",
+    type: "Bag",
+    icon: Backpack,
+    code: "QRS-2026-001",
+    status: "Active",
+    scans: 3,
+    date: "Dec 08, 2026",
+    color: "blue",
+  },
+  {
+    id: 2,
+    name: "Family Safety Band",
+    category: "Child Safety",
+    type: "Wristband",
+    icon: Watch,
+    code: "QRS-2026-002",
+    status: "Active",
+    scans: 8,
+    date: "Dec 05, 2026",
+    color: "purple",
+  },
+  {
+    id: 3,
+    name: "House Keys",
+    category: "Personal Belongings",
+    type: "Keys",
+    icon: KeyRound,
+    code: "QRS-2026-003",
+    status: "Active",
+    scans: 1,
+    date: "Dec 02, 2026",
+    color: "orange",
+  },
+  {
+    id: 4,
+    name: "Office Laptop",
+    category: "Electronics",
+    type: "Electronics",
+    icon: Smartphone,
+    code: "QRS-2026-004",
+    status: "Inactive",
+    scans: 0,
+    date: "Nov 28, 2026",
+    color: "green",
+  },
+];
+
+const activities = [
+  {
+    id: 1,
+    name: "Family Safety Band",
+    code: "QRS-2026-002",
+    location: "Location shared by finder",
+    time: "Today, 10:42 AM",
+    status: "Location received",
+    type: "success",
+  },
+  {
+    id: 2,
+    name: "Travel Backpack",
+    code: "QRS-2026-001",
+    location: "Location unavailable",
+    time: "Yesterday, 04:18 PM",
+    status: "QR scanned",
+    type: "normal",
+  },
+  {
+    id: 3,
+    name: "House Keys",
+    code: "QRS-2026-003",
+    location: "Location shared by finder",
+    time: "Dec 07, 2026",
+    status: "Location received",
+    type: "success",
+  },
+];
+
+const familyMembers = [
+  {
+    id: 1,
+    name: "Family Member 1",
+    relation: "Child profile",
+    code: "QRS-2026-002",
+    status: "Protected",
+    color: "purple",
+  },
+  {
+    id: 2,
+    name: "Family Member 2",
+    relation: "Family profile",
+    code: "Not linked",
+    status: "Setup needed",
+    color: "blue",
+  },
+];
+
+const navItems = [
+  { label: "Overview", icon: LayoutDashboard },
+  { label: "My QR Codes", icon: QrCode },
+  { label: "Family Safety", icon: Users },
+  { label: "Scan Activity", icon: Activity },
+  { label: "Order a Band", icon: ShoppingBag },
+];
+
+export default function Dashboard() {
+  const [activePage, setActivePage] = useState("Overview");
+  const [items, setItems] = useState(initialItems);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [showCreate, setShowCreate] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [qrPreviewItem, setQrPreviewItem] = useState(null);
+  const [toast, setToast] = useState("");
+  const [bandCart, setBandCart] = useState([]);
+  const [showBandOrder, setShowBandOrder] = useState(false);
+  const [bandOrderForm, setBandOrderForm] = useState({ name: "", phone: "", address: "" });
+
+  const [form, setForm] = useState({
+    name: "",
+    category: "Personal Belongings",
+    type: "Bag",
+  });
+
+  const filteredItems = items.filter((item) => {
+    const matchesSearch =
+      item.name.toLowerCase().includes(search.toLowerCase()) ||
+      item.code.toLowerCase().includes(search.toLowerCase());
+
+    const matchesFilter =
+      filter === "All" || item.status === filter;
+
+    return matchesSearch && matchesFilter;
+  });
+
+  const activeCount = items.filter(
+    (item) => item.status === "Active"
+  ).length;
+
+  const totalScans = items.reduce(
+    (sum, item) => sum + item.scans,
+    0
+  );
+
+  const notify = (message) => {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 2800);
+  };
+
+  const handleCreate = (e) => {
+    e.preventDefault();
+
+    if (!form.name.trim()) return;
+
+    const newItem = {
+      id: Date.now(),
+      name: form.name.trim(),
+      category: form.category,
+      type: form.type,
+      icon:
+        form.type === "Bag"
+          ? Backpack
+          : form.type === "Wristband"
+          ? Watch
+          : form.type === "Keys"
+          ? KeyRound
+          : Package,
+      code: `QRS-2026-${String(items.length + 1).padStart(3, "0")}`,
+      status: "Active",
+      scans: 0,
+      date: "Just now",
+      color: "blue",
+    };
+
+    setItems((prev) => [newItem, ...prev]);
+    setForm({
+      name: "",
+      category: "Personal Belongings",
+      type: "Bag",
+    });
+    setShowCreate(false);
+    setActivePage("My QR Codes");
+    notify("Item added to your dashboard.");
+  };
+
+  const toggleStatus = (id) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              status:
+                item.status === "Active" ? "Inactive" : "Active",
+            }
+          : item
+      )
+    );
+
+    notify("QR status updated.");
+  };
+
+  const deleteItem = (id) => {
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    setSelectedItem(null);
+    notify("Item removed from this demo dashboard.");
+  };
+
+  const pageTitle = {
+    Overview: "Dashboard Overview",
+    "My QR Codes": "My QR Codes",
+    "Family Safety": "Family Safety",
+    "Scan Activity": "Scan Activity",
+    "Order a Band": "Shop Safety Bands",
+    Settings: "Account Settings",
+  };
+
+  const renderItemTable = () => (
+    <div className="dash-panel items-panel">
+      <div className="panel-heading">
+        <div>
+          <h3>Registered QR Codes</h3>
+          <p>Manage all your registered items and profiles.</p>
+        </div>
+
+        <button
+          className="view-all-btn"
+          onClick={() => setActivePage("My QR Codes")}
+        >
+          View all <ChevronRight size={15} />
+        </button>
+      </div>
+
+      <div className="table-toolbar">
+        <div className="table-search">
+          <Search size={16} />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search QR codes..."
+          />
+        </div>
+
+        <select
+          className="filter-select"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
+          <option value="All">All statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div className="table-scroll">
+        <table className="qr-table">
+          <thead>
+            <tr>
+              <th>ITEM / PROFILE</th>
+              <th>QR CODE ID</th>
+              <th>SCANS</th>
+              <th>STATUS</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {filteredItems.map((item) => {
+              const ItemIcon = item.icon;
+
+              return (
+                <tr key={item.id}>
+                  <td>
+                    <div className="item-cell">
+                      <div className={`item-icon ${item.color}`}>
+                        <ItemIcon size={19} />
+                      </div>
+                      <div>
+                        <strong>{item.name}</strong>
+                        <span>{item.category}</span>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <span className="code-text">{item.code}</span>
+                  </td>
+
+                  <td>
+                    <strong className="scan-number">
+                      {item.scans}
+                    </strong>
+                  </td>
+
+                  <td>
+                    <span
+                      className={`status-pill ${
+                        item.status === "Active" ? "active" : "inactive"
+                      }`}
+                    >
+                      <span className="status-dot" />
+                      {item.status}
+                    </span>
+                  </td>
+
+                  <td>
+                    <button
+                      className="more-btn"
+                      onClick={() => setSelectedItem(item)}
+                      aria-label={`Manage ${item.name}`}
+                    >
+                      <MoreHorizontal size={19} />
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+
+            {filteredItems.length === 0 && (
+              <tr>
+                <td colSpan="5">
+                  <div className="empty-state">
+                    <QrCode size={28} />
+                    <strong>No QR codes found</strong>
+                    <span>Try another search or create a new QR code.</span>
+                  </div>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="table-footer">
+        Showing {filteredItems.length} of {items.length} registered items
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="qr-dashboard">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        .qr-dashboard {
+          min-height: 100vh;
+          background: #f5f7fc;
+          color: #101a39;
+          font-family: 'DM Sans', sans-serif;
+          display: flex;
+          overflow: hidden;
+        }
+
+        .qr-dashboard * {
+          box-sizing: border-box;
+        }
+
+        .dash-sidebar {
+          width: 255px;
+          background: #fff;
+          border-right: 1px solid #e9edf5;
+          min-height: 100vh;
+          padding: 26px 17px 20px;
+          display: flex;
+          flex-direction: column;
+          flex-shrink: 0;
+          z-index: 30;
+          transition: transform .3s ease;
+        }
+
+        .dash-brand {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 0 12px;
+          margin-bottom: 42px;
+          font-family: 'Manrope', sans-serif;
+          font-size: 21px;
+          font-weight: 800;
+          color: #101a39;
+          text-decoration: none;
+        }
+
+        .dash-brand span span {
+          color: #2864e8;
+        }
+
+        .brand-icon {
+          width: 39px;
+          height: 39px;
+          display: grid;
+          place-items: center;
+          border-radius: 12px;
+          color: #fff;
+          background: linear-gradient(135deg,#2864e8,#6194ff);
+          box-shadow: 0 6px 14px rgba(40,100,232,.22);
+        }
+
+        .nav-caption {
+          color: #a0aabd;
+          font-size: 10px;
+          letter-spacing: 1.5px;
+          font-weight: 800;
+          padding: 0 13px;
+          margin-bottom: 12px;
+        }
+
+        .dash-nav {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .nav-link {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          gap: 13px;
+          border: none;
+          background: transparent;
+          color: #77849b;
+          padding: 13px 14px;
+          border-radius: 11px;
+          font-family: inherit;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          text-align: left;
+          transition: .25s ease;
+        }
+
+        .nav-link:hover {
+          background: #f3f6ff;
+          color: #2864e8;
+          transform: translateX(3px);
+        }
+
+        .nav-link.active {
+          background: #edf3ff;
+          color: #2864e8;
+          font-weight: 800;
+        }
+
+        .nav-link.active svg {
+          filter: drop-shadow(0 2px 3px rgba(40,100,232,.15));
+        }
+
+        .nav-count {
+          margin-left: auto;
+          font-size: 10px;
+          color: #2864e8;
+          background: #dce8ff;
+          border-radius: 20px;
+          padding: 3px 7px;
+        }
+
+        .sidebar-spacer {
+          flex: 1;
+          min-height: 35px;
+        }
+
+        .sidebar-help {
+          padding: 17px;
+          border-radius: 15px;
+          background: linear-gradient(145deg,#edf4ff,#f5f8ff);
+          border: 1px solid #e0eaff;
+          margin-bottom: 22px;
+        }
+
+        .help-icon {
+          width: 35px;
+          height: 35px;
+          border-radius: 11px;
+          background: #fff;
+          color: #2864e8;
+          display: grid;
+          place-items: center;
+          margin-bottom: 12px;
+        }
+
+        .sidebar-help h4 {
+          font-family: 'Manrope',sans-serif;
+          font-size: 12px;
+          margin: 0 0 5px;
+        }
+
+        .sidebar-help p {
+          color: #7d8ba2;
+          font-size: 10px;
+          line-height: 1.6;
+          margin: 0 0 12px;
+        }
+
+        .help-link {
+          border: none;
+          background: none;
+          color: #2864e8;
+          font-family: inherit;
+          font-size: 11px;
+          font-weight: 800;
+          padding: 0;
+          cursor: pointer;
+        }
+
+        .sidebar-profile {
+          border-top: 1px solid #edf0f6;
+          padding: 18px 7px 0;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .profile-avatar {
+          width: 39px;
+          height: 39px;
+          border-radius: 12px;
+          display: grid;
+          place-items: center;
+          background: linear-gradient(135deg,#dceaff,#edf3ff);
+          color: #2864e8;
+          font-size: 13px;
+          font-weight: 800;
+        }
+
+        .profile-meta {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .profile-meta strong {
+          display: block;
+          font-size: 12px;
+          white-space: nowrap;
+        }
+
+        .profile-meta span {
+          display: block;
+          color: #9aa5b7;
+          font-size: 10px;
+          margin-top: 3px;
+        }
+
+        .sidebar-logout {
+          border: 0;
+          background: transparent;
+          color: #8995a9;
+          padding: 6px;
+          cursor: pointer;
+        }
+
+        .dash-main {
+          flex: 1;
+          min-width: 0;
+          min-height: 100vh;
+        }
+
+        .dash-topbar {
+          height: 78px;
+          background: rgba(255,255,255,.92);
+          backdrop-filter: blur(14px);
+          border-bottom: 1px solid #e9edf5;
+          padding: 0 36px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          position: sticky;
+          top: 0;
+          z-index: 20;
+        }
+
+        .topbar-left {
+          display: flex;
+          align-items: center;
+          gap: 13px;
+        }
+
+        .topbar-left h1 {
+          font-family: 'Manrope', sans-serif;
+          font-size: 19px;
+          letter-spacing: -.5px;
+          margin: 0;
+        }
+
+        .topbar-left p {
+          margin: 4px 0 0;
+          color: #99a4b7;
+          font-size: 11px;
+        }
+
+        .topbar-actions {
+          display: flex;
+          align-items: center;
+          gap: 13px;
+        }
+
+        .top-search {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          height: 39px;
+          width: 210px;
+          padding: 0 12px;
+          background: #f7f9fd;
+          border: 1px solid #edf0f6;
+          border-radius: 10px;
+          color: #9aa6b8;
+        }
+
+        .top-search input {
+          border: 0;
+          outline: none;
+          width: 100%;
+          min-width: 0;
+          background: transparent;
+          font: inherit;
+          font-size: 11px;
+          color: #263653;
+        }
+
+        .notification-wrap {
+          position: relative;
+        }
+
+        .icon-btn {
+          width: 39px;
+          height: 39px;
+          border: 1px solid #edf0f6;
+          background: #fff;
+          border-radius: 11px;
+          display: grid;
+          place-items: center;
+          color: #78869c;
+          cursor: pointer;
+          position: relative;
+          transition: .2s;
+        }
+
+        .icon-btn:hover {
+          color: #2864e8;
+          background: #f3f7ff;
+          border-color: #dce7ff;
+        }
+
+        .notification-dot {
+          position: absolute;
+          width: 7px;
+          height: 7px;
+          border: 1.5px solid white;
+          background: #f16a62;
+          top: 8px;
+          right: 8px;
+          border-radius: 50%;
+        }
+
+        .notification-popover {
+          position: absolute;
+          right: 0;
+          top: 49px;
+          width: 270px;
+          background: white;
+          padding: 17px;
+          border: 1px solid #e9edf5;
+          border-radius: 14px;
+          box-shadow: 0 15px 35px rgba(20,40,80,.12);
+          z-index: 40;
+        }
+
+        .notification-popover strong {
+          font-size: 13px;
+        }
+
+        .notification-popover p {
+          font-size: 11px;
+          color: #7d8ba2;
+          line-height: 1.6;
+          margin: 9px 0 0;
+        }
+
+        .top-user {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          padding-left: 13px;
+          border-left: 1px solid #edf0f6;
+        }
+
+        .top-user-avatar {
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          background: #e9f0ff;
+          color: #2864e8;
+          display: grid;
+          place-items: center;
+          font-size: 12px;
+          font-weight: 800;
+        }
+
+        .top-user strong {
+          display: block;
+          font-size: 11px;
+        }
+
+        .top-user span {
+          display: block;
+          color: #9aa5b7;
+          font-size: 10px;
+          margin-top: 3px;
+        }
+
+        .mobile-menu {
+          display: none;
+          border: 0;
+          background: transparent;
+          color: #52617a;
+          cursor: pointer;
+          padding: 4px;
+        }
+
+        .dash-content {
+          max-width: 1550px;
+          margin: 0 auto;
+          padding: 31px 36px 50px;
+          animation: contentEnter .6s ease both;
+        }
+
+        @keyframes contentEnter {
+          from { opacity: 0; transform: translateY(13px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          margin-bottom: 27px;
+        }
+
+        .welcome-row h2 {
+          font-family: 'Manrope', sans-serif;
+          font-size: 24px;
+          letter-spacing: -.8px;
+          margin: 0 0 7px;
+        }
+
+        .welcome-row p {
+          color: #8290a7;
+          font-size: 12px;
+          margin: 0;
+        }
+
+        .primary-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 9px;
+          border: 0;
+          border-radius: 10px;
+          padding: 12px 17px;
+          background: linear-gradient(110deg,#2864e8,#5488f4);
+          box-shadow: 0 6px 15px rgba(40,100,232,.19);
+          color: white;
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 800;
+          cursor: pointer;
+          transition: .25s ease;
+          white-space: nowrap;
+        }
+
+        .primary-btn:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 10px 23px rgba(40,100,232,.27);
+        }
+
+        .primary-btn:active {
+          transform: scale(.98);
+        }
+
+        .stats-grid {
+          display: grid;
+          grid-template-columns: repeat(4,minmax(0,1fr));
+          gap: 17px;
+          margin-bottom: 25px;
+        }
+
+        .stat-card {
+          background: #fff;
+          border: 1px solid #e9edf5;
+          border-radius: 16px;
+          padding: 19px;
+          min-width: 0;
+          position: relative;
+          overflow: hidden;
+          transition: .3s ease;
+          animation: statEnter .65s ease both;
+        }
+
+        .stat-card:nth-child(2) { animation-delay: .08s; }
+        .stat-card:nth-child(3) { animation-delay: .16s; }
+        .stat-card:nth-child(4) { animation-delay: .24s; }
+
+        @keyframes statEnter {
+          from { opacity: 0; transform: translateY(18px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 12px 30px rgba(30,60,110,.07);
+          border-color: #d9e4fa;
+        }
+
+        .stat-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 17px;
+        }
+
+        .stat-icon {
+          width: 39px;
+          height: 39px;
+          border-radius: 12px;
+          display: grid;
+          place-items: center;
+        }
+
+        .stat-icon.blue { color: #2864e8; background: #edf3ff; }
+        .stat-icon.green { color: #159866; background: #eafaf2; }
+        .stat-icon.purple { color: #8661d5; background: #f2edff; }
+        .stat-icon.orange { color: #dc8a35; background: #fff5e8; }
+
+        .stat-trend {
+          display: flex;
+          align-items: center;
+          gap: 3px;
+          font-size: 10px;
+          font-weight: 700;
+          color: #159866;
+          background: #eafaf2;
+          padding: 5px 7px;
+          border-radius: 7px;
+        }
+
+        .stat-label {
+          color: #8491a7;
+          font-size: 11px;
+          font-weight: 600;
+          margin-bottom: 7px;
+        }
+
+        .stat-value {
+          font-family: 'Manrope',sans-serif;
+          font-size: 28px;
+          font-weight: 800;
+          letter-spacing: -.8px;
+        }
+
+        .stat-description {
+          color: #a0aabd;
+          font-size: 10px;
+          margin-top: 7px;
+        }
+
+        .overview-grid {
+          display: grid;
+          grid-template-columns: minmax(0,1.55fr) minmax(270px,.8fr);
+          gap: 19px;
+          margin-bottom: 20px;
+        }
+
+        .dash-panel {
+          background: #fff;
+          border: 1px solid #e9edf5;
+          border-radius: 16px;
+          overflow: hidden;
+          min-width: 0;
+        }
+
+        .panel-heading {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 15px;
+          padding: 20px 21px;
+        }
+
+        .panel-heading h3 {
+          font-family: 'Manrope',sans-serif;
+          font-size: 14px;
+          margin: 0 0 5px;
+        }
+
+        .panel-heading p {
+          color: #929eb1;
+          font-size: 10px;
+          margin: 0;
+        }
+
+        .view-all-btn {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          border: 0;
+          background: none;
+          color: #2864e8;
+          font-family: inherit;
+          font-size: 11px;
+          font-weight: 800;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+
+        .table-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 0 20px 17px;
+        }
+
+        .table-search {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          height: 35px;
+          width: 205px;
+          padding: 0 10px;
+          border: 1px solid #e9edf5;
+          border-radius: 8px;
+          color: #a0aabd;
+        }
+
+        .table-search input {
+          width: 100%;
+          min-width: 0;
+          border: 0;
+          outline: 0;
+          background: transparent;
+          color: #263653;
+          font: inherit;
+          font-size: 10px;
+        }
+
+        .filter-select {
+          height: 35px;
+          border: 1px solid #e9edf5;
+          border-radius: 8px;
+          padding: 0 10px;
+          background: #fff;
+          color: #66758e;
+          font: inherit;
+          font-size: 10px;
+          outline: none;
+        }
+
+        .table-scroll {
+          overflow-x: auto;
+        }
+
+        .qr-table {
+          width: 100%;
+          border-collapse: collapse;
+          text-align: left;
+          white-space: nowrap;
+        }
+
+        .qr-table th {
+          background: #f9faff;
+          padding: 12px 17px;
+          color: #9aa5b7;
+          font-size: 9px;
+          letter-spacing: .8px;
+          font-weight: 800;
+        }
+
+        .qr-table td {
+          padding: 13px 17px;
+          border-bottom: 1px solid #f0f2f7;
+          font-size: 11px;
+        }
+
+        .qr-table tbody tr {
+          transition: background .2s ease;
+        }
+
+        .qr-table tbody tr:hover {
+          background: #fafbff;
+        }
+
+        .item-cell {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .item-icon {
+          width: 37px;
+          height: 37px;
+          flex-shrink: 0;
+          display: grid;
+          place-items: center;
+          border-radius: 11px;
+        }
+
+        .item-icon.blue { color: #2864e8; background: #edf3ff; }
+        .item-icon.purple { color: #8661d5; background: #f2edff; }
+        .item-icon.orange { color: #dc8a35; background: #fff5e8; }
+        .item-icon.green { color: #159866; background: #eafaf2; }
+
+        .item-cell strong {
+          display: block;
+          font-size: 11px;
+          font-weight: 700;
+        }
+
+        .item-cell span {
+          display: block;
+          color: #9aa5b7;
+          font-size: 9px;
+          margin-top: 4px;
+        }
+
+        .code-text {
+          color: #8491a7;
+          font-family: monospace;
+          font-size: 10px;
+        }
+
+        .scan-number {
+          color: #34445f;
+          font-size: 12px;
+        }
+
+        .status-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 8px;
+          border-radius: 20px;
+          font-size: 9px;
+          font-weight: 700;
+        }
+
+        .status-pill.active {
+          color: #159866;
+          background: #eafaf2;
+        }
+
+        .status-pill.inactive {
+          color: #8c96a7;
+          background: #f1f3f7;
+        }
+
+        .status-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: currentColor;
+        }
+
+        .more-btn {
+          border: 0;
+          background: transparent;
+          color: #9ba7b9;
+          cursor: pointer;
+          display: grid;
+          place-items: center;
+          padding: 5px;
+          border-radius: 7px;
+        }
+
+        .more-btn:hover {
+          color: #2864e8;
+          background: #edf3ff;
+        }
+
+        .table-footer {
+          padding: 13px 20px;
+          color: #a0aabd;
+          font-size: 10px;
+        }
+
+        .empty-state {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+          color: #9aa6b8;
+          padding: 35px 15px;
+        }
+
+        .empty-state strong {
+          color: #34445f;
+          font-size: 12px;
+        }
+
+        .empty-state span {
+          font-size: 10px;
+        }
+
+        /* Activity */
+
+        .activity-list {
+          padding: 0 20px 8px;
+        }
+
+        .activity-item {
+          display: flex;
+          gap: 11px;
+          padding: 14px 0;
+          border-bottom: 1px solid #f0f2f7;
+        }
+
+        .activity-item:last-child {
+          border-bottom: 0;
+        }
+
+        .activity-icon {
+          width: 35px;
+          height: 35px;
+          flex-shrink: 0;
+          display: grid;
+          place-items: center;
+          border-radius: 11px;
+          background: #edf3ff;
+          color: #2864e8;
+        }
+
+        .activity-icon.success {
+          background: #eafaf2;
+          color: #159866;
+        }
+
+        .activity-info {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .activity-info strong {
+          display: block;
+          font-size: 11px;
+          margin-bottom: 4px;
+        }
+
+        .activity-info p {
+          color: #929eb1;
+          font-size: 10px;
+          margin: 0 0 6px;
+        }
+
+        .activity-time {
+          color: #a7b0bf;
+          font-size: 9px;
+        }
+
+        .activity-status {
+          font-size: 9px;
+          color: #159866;
+          font-weight: 700;
+          margin-top: 5px;
+        }
+
+        /* Family */
+
+        .family-grid {
+          display: grid;
+          grid-template-columns: repeat(2,minmax(0,1fr));
+          gap: 13px;
+          padding: 0 20px 20px;
+        }
+
+        .family-card {
+          border: 1px solid #edf0f6;
+          border-radius: 13px;
+          padding: 14px;
+          display: flex;
+          align-items: center;
+          gap: 11px;
+          transition: .25s ease;
+        }
+
+        .family-card:hover {
+          border-color: #dce7ff;
+          transform: translateY(-2px);
+        }
+
+        .family-avatar {
+          width: 42px;
+          height: 42px;
+          border-radius: 13px;
+          background: #f2edff;
+          color: #8661d5;
+          display: grid;
+          place-items: center;
+          flex-shrink: 0;
+        }
+
+        .family-avatar.blue {
+          background: #edf3ff;
+          color: #2864e8;
+        }
+
+        .family-meta {
+          min-width: 0;
+          flex: 1;
+        }
+
+        .family-meta strong {
+          display: block;
+          font-size: 11px;
+        }
+
+        .family-meta span {
+          display: block;
+          color: #9aa5b7;
+          font-size: 9px;
+          margin-top: 4px;
+        }
+
+        .family-state {
+          font-size: 9px;
+          color: #159866;
+          font-weight: 700;
+          white-space: nowrap;
+        }
+
+        .family-state.pending {
+          color: #d28a36;
+        }
+
+        /* Safety banner */
+
+        .safety-banner {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          padding: 21px 23px;
+          border: 1px solid #dce8ff;
+          border-radius: 16px;
+          background: linear-gradient(110deg,#edf4ff,#f8faff);
+          margin-top: 20px;
+          overflow: hidden;
+          position: relative;
+        }
+
+        .safety-banner::after {
+          content: "";
+          position: absolute;
+          width: 170px;
+          height: 170px;
+          right: 10%;
+          top: -105px;
+          border-radius: 50%;
+          background: rgba(40,100,232,.055);
+        }
+
+        .banner-left {
+          display: flex;
+          align-items: center;
+          gap: 15px;
+          position: relative;
+          z-index: 1;
+        }
+
+        .banner-icon {
+          width: 47px;
+          height: 47px;
+          display: grid;
+          place-items: center;
+          border-radius: 14px;
+          background: white;
+          color: #2864e8;
+          box-shadow: 0 5px 15px rgba(40,100,232,.08);
+        }
+
+        .banner-left h3 {
+          font-family: 'Manrope',sans-serif;
+          font-size: 13px;
+          margin: 0 0 5px;
+        }
+
+        .banner-left p {
+          color: #8190a9;
+          font-size: 10px;
+          margin: 0;
+        }
+
+        .banner-action {
+          position: relative;
+          z-index: 1;
+          color: #2864e8;
+          background: #fff;
+          border: 1px solid #dce7ff;
+          border-radius: 9px;
+          padding: 10px 13px;
+          font-family: inherit;
+          font-size: 10px;
+          font-weight: 800;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+
+        /* Other pages */
+
+        .simple-page-panel {
+          background: white;
+          border: 1px solid #e9edf5;
+          border-radius: 16px;
+          padding: 22px;
+          margin-bottom: 20px;
+        }
+
+        .simple-page-panel h3 {
+          font-family: 'Manrope',sans-serif;
+          font-size: 15px;
+          margin: 0 0 6px;
+        }
+
+        .simple-page-panel > p {
+          color: #8995a9;
+          font-size: 11px;
+          margin: 0 0 20px;
+        }
+
+        .activity-full .activity-item {
+          padding: 17px 0;
+        }
+
+        .activity-full .activity-info strong {
+          font-size: 12px;
+        }
+
+        .family-add-card {
+          min-height: 100px;
+          border: 1px dashed #cbd9f5;
+          border-radius: 13px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          color: #2864e8;
+          font-size: 11px;
+          font-weight: 700;
+          cursor: pointer;
+          background: #fafcff;
+        }
+
+        .settings-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 15px;
+          padding: 17px 0;
+          border-bottom: 1px solid #f0f2f7;
+        }
+
+        .settings-row:last-child {
+          border-bottom: 0;
+        }
+
+        .settings-row strong {
+          display: block;
+          font-size: 12px;
+        }
+
+        .settings-row span {
+          display: block;
+          font-size: 10px;
+          color: #929eb1;
+          margin-top: 5px;
+        }
+
+        /* Modal */
+
+        .modal-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 100;
+          background: rgba(15,27,54,.42);
+          backdrop-filter: blur(5px);
+          display: grid;
+          place-items: center;
+          padding: 18px;
+          animation: fadeIn .2s ease both;
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        .create-modal {
+          width: 100%;
+          max-width: 465px;
+          background: #fff;
+          border-radius: 20px;
+          padding: 25px;
+          box-shadow: 0 25px 80px rgba(15,27,54,.2);
+          animation: modalEnter .3s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        @keyframes modalEnter {
+          from { opacity: 0; transform: translateY(20px) scale(.97); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          margin-bottom: 21px;
+        }
+
+        .modal-icon {
+          width: 43px;
+          height: 43px;
+          display: grid;
+          place-items: center;
+          border-radius: 13px;
+          color: #2864e8;
+          background: #edf3ff;
+          margin-bottom: 13px;
+        }
+
+        .modal-top h2 {
+          font-family: 'Manrope',sans-serif;
+          font-size: 20px;
+          margin: 0 0 6px;
+        }
+
+        .modal-top p {
+          color: #8995a9;
+          font-size: 11px;
+          margin: 0;
+        }
+
+        .close-modal {
+          border: 0;
+          background: #f3f5f9;
+          color: #77849b;
+          border-radius: 9px;
+          width: 33px;
+          height: 33px;
+          display: grid;
+          place-items: center;
+          cursor: pointer;
+        }
+
+        .form-group {
+          margin-bottom: 16px;
+        }
+
+        .form-group label {
+          display: block;
+          color: #34445f;
+          font-size: 11px;
+          font-weight: 700;
+          margin-bottom: 8px;
+        }
+
+        .form-control {
+          width: 100%;
+          height: 43px;
+          border: 1px solid #e3e9f3;
+          border-radius: 9px;
+          padding: 0 12px;
+          background: #fff;
+          outline: none;
+          font-family: inherit;
+          font-size: 12px;
+          color: #263653;
+          transition: .2s;
+        }
+
+        .form-control:focus {
+          border-color: #7ba2f5;
+          box-shadow: 0 0 0 3px rgba(40,100,232,.08);
+        }
+
+        .modal-note {
+          display: flex;
+          align-items: flex-start;
+          gap: 8px;
+          background: #f3f7ff;
+          padding: 11px;
+          border-radius: 9px;
+          color: #71809c;
+          font-size: 10px;
+          line-height: 1.6;
+          margin: 18px 0;
+        }
+
+        .modal-note svg {
+          flex-shrink: 0;
+          color: #2864e8;
+          margin-top: 1px;
+        }
+
+        .modal-actions {
+          display: flex;
+          justify-content: flex-end;
+          gap: 9px;
+        }
+
+        .secondary-btn {
+          border: 1px solid #e4e9f2;
+          background: #fff;
+          color: #66758e;
+          border-radius: 9px;
+          padding: 11px 15px;
+          font-family: inherit;
+          font-size: 11px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        /* Item action modal */
+
+        .item-modal {
+          max-width: 380px;
+        }
+
+        .item-modal-code {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 14px;
+          border-radius: 12px;
+          background: #f6f8fd;
+          margin-bottom: 17px;
+        }
+
+        .item-modal-code > svg {
+          color: #2864e8;
+        }
+
+        .item-modal-code strong {
+          display: block;
+          font-size: 11px;
+        }
+
+        .item-modal-code span {
+          display: block;
+          color: #8995a9;
+          font-size: 10px;
+          margin-top: 4px;
+        }
+
+        .modal-option {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          gap: 11px;
+          border: 0;
+          border-bottom: 1px solid #f0f2f7;
+          background: white;
+          color: #52617a;
+          padding: 13px 3px;
+          font-family: inherit;
+          font-size: 11px;
+          font-weight: 600;
+          text-align: left;
+          cursor: pointer;
+        }
+
+        .modal-option:hover {
+          color: #2864e8;
+        }
+
+        .modal-option.danger {
+          color: #e05454;
+          border-bottom: 0;
+        }
+
+        /* QR code preview */
+        .qr-preview-modal {
+          max-width: 430px;
+          text-align: center;
+        }
+
+        .qr-preview-card {
+          background: #f7f9fe;
+          border: 1px solid #e8edf7;
+          border-radius: 16px;
+          padding: 22px;
+          margin: 8px 0 17px;
+        }
+
+        .qr-preview-image {
+          display: block;
+          width: 240px;
+          height: 240px;
+          max-width: 100%;
+          object-fit: contain;
+          margin: 0 auto 14px;
+          background: #fff;
+          border-radius: 10px;
+        }
+
+        .qr-preview-card strong {
+          display: block;
+          font-size: 12px;
+          color: #263653;
+        }
+
+        .qr-preview-card span {
+          display: block;
+          margin-top: 5px;
+          color: #8995a9;
+          font-size: 10px;
+        }
+
+        .qr-preview-actions {
+          display: flex;
+          justify-content: center;
+          gap: 9px;
+          flex-wrap: wrap;
+        }
+
+        /* Toast */
+
+        .dash-toast {
+          position: fixed;
+          z-index: 150;
+          bottom: 25px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          align-items: center;
+          gap: 9px;
+          background: #152443;
+          color: #fff;
+          padding: 12px 18px;
+          border-radius: 11px;
+          box-shadow: 0 10px 30px rgba(15,27,54,.2);
+          font-size: 11px;
+          font-weight: 600;
+          animation: toastEnter .3s ease both;
+          white-space: nowrap;
+        }
+
+        @keyframes toastEnter {
+          from { opacity: 0; transform: translate(-50%,12px); }
+          to { opacity: 1; transform: translate(-50%,0); }
+        }
+
+        @media (max-width: 1150px) {
+          .dash-sidebar {
+            width: 225px;
+          }
+
+          .dash-content {
+            padding: 27px 23px 40px;
+          }
+
+          .dash-topbar {
+            padding: 0 23px;
+          }
+
+          .stats-grid {
+            gap: 11px;
+          }
+
+          .stat-card {
+            padding: 15px;
+          }
+
+          .overview-grid {
+            grid-template-columns: minmax(0,1.3fr) minmax(250px,.8fr);
+          }
+        }
+
+        @media (max-width: 900px) {
+          .dash-sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            height: 100vh;
+            transform: translateX(-105%);
+            box-shadow: 15px 0 40px rgba(20,40,80,.08);
+          }
+
+          .dash-sidebar.open {
+            transform: translateX(0);
+          }
+
+          .mobile-menu {
+            display: grid;
+            place-items: center;
+          }
+
+          .overview-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 650px) {
+          .dash-topbar {
+            height: 67px;
+            padding: 0 15px;
+          }
+
+          .topbar-left h1 {
+            font-size: 15px;
+          }
+
+          .topbar-left p {
+            font-size: 9px;
+          }
+
+          .top-search {
+            display: none;
+          }
+
+          .top-user {
+            padding-left: 9px;
+          }
+
+          .top-user > div:last-child {
+            display: none;
+          }
+
+          .dash-content {
+            padding: 23px 14px 35px;
+          }
+
+          .welcome-row {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 15px;
+          }
+
+          .welcome-row h2 {
+            font-size: 21px;
+          }
+
+          .stats-grid {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 11px;
+          }
+
+          .stat-card {
+            padding: 14px;
+          }
+
+          .stat-value {
+            font-size: 24px;
+          }
+
+          .stat-top {
+            margin-bottom: 13px;
+          }
+
+          .panel-heading {
+            padding: 17px 15px;
+          }
+
+          .table-toolbar {
+            padding: 0 14px 14px;
+          }
+
+          .table-search {
+            width: 150px;
+          }
+
+          .qr-table th,
+          .qr-table td {
+            padding-left: 12px;
+            padding-right: 12px;
+          }
+
+          .family-grid {
+            grid-template-columns: 1fr;
+            padding: 0 14px 15px;
+          }
+
+          .safety-banner {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 17px;
+          }
+
+          .banner-left p {
+            line-height: 1.5;
+          }
+
+          .banner-action {
+            width: 100%;
+          }
+        }
+
+        @media (max-width: 380px) {
+          .stats-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .topbar-actions {
+            gap: 7px;
+          }
+        }
+
+ 
+       /* Band shop */
+       .shop-hero { display:grid; grid-template-columns:1.1fr .9fr; min-height:300px; overflow:hidden; border-radius:25px; padding:34px 42px; color:#fff; background:linear-gradient(118deg,#10265a 0%,#174a9b 53%,#087f91 100%); position:relative; box-shadow:0 18px 42px rgba(22,66,143,.2); }
+       .shop-hero-copy { position:relative; z-index:2; max-width:520px; }
+       .shop-eyebrow,.shop-kicker { display:inline-flex; align-items:center; gap:7px; font-size:10px; font-weight:900; letter-spacing:1.5px; color:#69e7e1; }
+       .shop-hero h2 { margin:15px 0 10px; font-size:clamp(29px,3.5vw,43px); line-height:1.08; letter-spacing:-1.6px; color:#fff; }
+       .shop-hero h2 em { color:#78f0df; font-style:normal; }
+       .shop-hero-copy>p { color:#d0e0ff; font-size:13px; line-height:1.75; max-width:440px; }
+       .shop-hero-points { display:flex; flex-wrap:wrap; gap:18px; margin-top:22px; color:#e5f5ff; font-size:11px; font-weight:700; }
+       .shop-hero-points span { display:flex; align-items:center; gap:7px; }
+       .shop-hero-points svg { color:#6df0d9; }
+       .shop-hero-art { position:relative; min-height:230px; display:grid; place-items:center; }
+       .shop-orbit { position:absolute; border:1px solid rgba(255,255,255,.18); border-radius:50%; transform:rotate(-22deg); }
+       .orbit-one { width:300px;height:180px; }.orbit-two { width:230px;height:140px;transform:rotate(32deg); }
+       .band-visual { position:relative; width:210px;height:130px; transform:rotate(-18deg); filter:drop-shadow(0 24px 20px rgba(0,0,0,.28)); }
+       .band-strap { position:absolute; left:15px;right:15px;top:42px;height:48px;border-radius:30px;background:linear-gradient(90deg,#101a36,#344b7d 22%,#111d3d 50%,#49618e 78%,#111a34);border:5px solid #263a67; }
+       .band-face { position:absolute;left:74px;top:16px;width:64px;height:96px;border-radius:19px;background:linear-gradient(145deg,#fff,#dbe8ff);border:5px solid #a9c6ed;color:#173a79;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 0 0 2px #fff; }
+       .band-face small { font-size:6px;font-weight:900;letter-spacing:1px; }
+       .floating-tag { position:absolute;right:1%;bottom:20px;padding:9px 13px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:rgba(255,255,255,.13);backdrop-filter:blur(8px);font-size:9px;font-weight:900;letter-spacing:1.3px;color:#fff; }
+       .shop-section-heading { display:flex;align-items:end;justify-content:space-between;gap:15px;margin:32px 0 17px; }
+       .shop-section-heading h2 { margin:6px 0 3px;color:#17284b;font-size:24px;letter-spacing:-.7px; }.shop-section-heading p { margin:0;color:#7888a5;font-size:12px; }
+       .shop-cart-button { display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #d9e3f4;border-radius:12px;background:#fff;color:#21365f;font-weight:800;cursor:pointer; }.shop-cart-button b { display:grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:#e8efff;color:#2453b5;font-size:11px; }
+       .band-product-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px; }
+       .band-product-card { overflow:hidden;border:1px solid #e2e9f5;border-radius:20px;background:#fff;box-shadow:0 7px 24px rgba(25,48,91,.055);transition:transform .2s,box-shadow .2s; }.band-product-card:hover { transform:translateY(-4px);box-shadow:0 16px 34px rgba(25,48,91,.12); }
+       .product-art { height:185px;position:relative;display:grid;place-items:center;overflow:hidden; }.product-art.sunset { background:radial-gradient(circle at 50% 50%,#fff0d8,#ffe4bd 58%,#ffddb0); }.product-art.ocean { background:radial-gradient(circle at 50% 50%,#e4efff,#cbdcff 60%,#b8d0ff); }.product-art.violet { background:radial-gradient(circle at 50% 50%,#f0eaff,#ded4ff 60%,#d2c4ff); }
+       .product-tag { position:absolute;left:14px;top:13px;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,.8);color:#34517f;font-size:8px;font-weight:900;letter-spacing:.8px; }
+       .product-band { width:142px;height:80px;border-radius:45px;background:linear-gradient(100deg,color-mix(in srgb,var(--band-color),#172344 35%),var(--band-color),color-mix(in srgb,var(--band-color),#172344 25%));display:grid;place-items:center;transform:rotate(-13deg);box-shadow:0 15px 20px rgba(33,45,75,.2);border:7px solid rgba(255,255,255,.3); }
+       .product-band-face { width:54px;height:62px;border-radius:14px;background:linear-gradient(145deg,#fff,#e4ecfa);border:4px solid #c4d2e9;color:#24447b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 4px 8px rgba(20,40,80,.18); }.product-band-face small {font-size:7px;font-weight:900;letter-spacing:1px;}
+       .product-stock { position:absolute;right:13px;bottom:12px;display:flex;align-items:center;gap:5px;font-size:9px;font-weight:800;color:#425678; }.product-stock i { width:6px;height:6px;border-radius:50%;background:#18ad79; }
+       .product-details { padding:17px; }.product-title-row { display:flex;align-items:start;justify-content:space-between;gap:8px; }.product-title-row h3 { margin:0;color:#1b2c50;font-size:14px; }.product-title-row strong { color:#1648a1;font-size:16px;white-space:nowrap; }.product-details>p { min-height:35px;margin:8px 0 12px;color:#71809b;font-size:11px;line-height:1.6; }
+       .product-meta { display:flex;gap:13px;padding:10px 0;border-top:1px solid #edf1f7;color:#687c9d;font-size:9px;font-weight:700; }.product-meta span { display:flex;align-items:center;gap:5px; }.product-meta svg {color:#268e9b;}
+       .product-add-btn { width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border:0;border-radius:10px;background:linear-gradient(100deg,#2459c2,#087f9c);color:#fff;font-size:11px;font-weight:850;cursor:pointer;box-shadow:0 6px 13px rgba(30,83,175,.16); }.product-add-btn svg:last-child {margin-left:auto;}
+       .shop-trust-strip { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;padding:17px;border:1px solid #e2eafa;border-radius:16px;background:linear-gradient(110deg,#f7faff,#f0fbfc); }.shop-trust-strip>div {display:flex;align-items:center;gap:10px;color:#2458a9;}.shop-trust-strip span {display:flex;flex-direction:column;gap:3px;}.shop-trust-strip b {font-size:10px;color:#23375e;}.shop-trust-strip small {font-size:9px;color:#7888a3;}
+       .cart-summary-panel {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:18px;padding:19px 21px;border:1px solid #cbdafa;border-radius:16px;background:#f5f8ff;}.cart-summary-panel h3 {margin:5px 0;color:#1b2d53;font-size:15px;}.cart-summary-panel p {margin:0;color:#7786a2;font-size:10px;}.cart-summary-total {display:flex;align-items:center;gap:17px;}.cart-summary-total>strong {font-size:21px;color:#1749a0;}.cart-summary-total .primary-btn {white-space:nowrap;}
+       .order-lines {padding:12px 14px;margin:4px 0 17px;border:1px solid #e6ecf6;border-radius:13px;background:#f8faff;}.order-line {display:flex;align-items:center;gap:10px;padding:9px 0;color:#334666;font-size:12px;}.order-line span {flex:1;font-weight:700;}.order-line small {color:#8290a8;}.order-line strong {color:#1b4da5;}.order-line button {border:0;background:transparent;color:#9a5670;cursor:pointer;}.order-total {display:flex;justify-content:space-between;border-top:1px solid #e1e8f3;padding-top:12px;margin-top:5px;font-size:12px;font-weight:800;color:#24385e;}.order-total strong {font-size:17px;color:#164ba5;}.empty-cart {display:grid;justify-items:center;padding:25px;color:#6680a9;}.empty-cart strong {margin-top:10px;color:#263b62;}.empty-cart p {font-size:12px;}
+       @media(max-width:900px){.shop-hero{grid-template-columns:1fr;padding:27px}.shop-hero-art{min-height:190px}.band-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+       @media(max-width:600px){.band-product-grid{grid-template-columns:1fr}.shop-section-heading{align-items:start}.shop-trust-strip{grid-template-columns:1fr}.cart-summary-panel,.cart-summary-total{align-items:stretch;flex-direction:column}.cart-summary-total{gap:10px}.shop-hero{padding:24px}.shop-hero-art{min-height:170px}}
+
+       @media (prefers-reduced-motion: reduce) {
+          .qr-dashboard *,
+          .qr-dashboard *::before,
+          .qr-dashboard *::after {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+          }
+        }
+ 
+
+       /* ===== SAFETRUST VISUAL REFRESH ===== */
+       .qr-dashboard {
+         --ink: #101a35;
+         --muted: #71809b;
+         --blue: #315cff;
+         --cyan: #16c6d5;
+         background: #eef2fb;
+         color: var(--ink);
+         background-image: radial-gradient(ellipse at 82% 0%, rgba(49,92,255,.10), transparent 34%), radial-gradient(ellipse at 15% 75%, rgba(22,198,213,.07), transparent 30%);
+       }
+       .dash-sidebar {
+         background: linear-gradient(180deg,#101a35 0%,#17264a 100%);
+         border-right: 0;
+         color: #fff;
+         box-shadow: 12px 0 35px rgba(15,27,54,.12);
+       }
+       .dash-brand { color:#fff; }
+       .dash-brand span span { color:#59e0e4; }
+       .brand-icon { background:linear-gradient(135deg,#315cff,#16c6d5); box-shadow:0 8px 24px rgba(49,92,255,.38); }
+       .nav-caption { color:#8292b5; }
+       .nav-link { color:#aab7d2; border:1px solid transparent; }
+       .nav-link:hover { background:rgba(255,255,255,.09); color:#fff; }
+       .nav-link.active { color:#fff; background:linear-gradient(100deg,rgba(49,92,255,.34),rgba(22,198,213,.13)); border-color:rgba(116,157,255,.25); box-shadow:inset 3px 0 #52dce4; }
+       .nav-count { color:#fff; background:#315cff; }
+       .sidebar-help { background:linear-gradient(145deg,rgba(49,92,255,.25),rgba(22,198,213,.12)); border:1px solid rgba(139,177,255,.22); }
+       .help-icon { background:#263e70; color:#66e4e8; }
+       .sidebar-help h4 { color:#fff; }
+       .sidebar-help p { color:#b5c3df; }
+       .help-link { color:#65e4e8; }
+       .sidebar-profile { border-color:rgba(255,255,255,.13); }
+       .profile-avatar { background:linear-gradient(135deg,#315cff,#16c6d5); color:#fff; }
+       .profile-meta strong { color:#fff; }
+       .profile-meta span,.sidebar-logout { color:#aab7d2; }
+       .dash-topbar { background:rgba(255,255,255,.9); border-bottom:1px solid #dfe6f4; box-shadow:0 5px 22px rgba(22,38,75,.04); }
+       .topbar-left h1 { color:#142142; }
+       .topbar-left p { color:#7888a5; }
+       .top-search { background:#f1f5ff; border-color:#dce5f7; }
+       .icon-btn { border-color:#dfe6f4; color:#536586; box-shadow:0 3px 10px rgba(22,38,75,.04); }
+       .icon-btn:hover { color:#315cff; background:#edf2ff; }
+       .top-user-avatar { background:linear-gradient(135deg,#315cff,#16c6d5); color:#fff; }
+       .welcome-row h2 { color:#111d3b; font-size:27px; }
+       .welcome-row p { color:#697b9b; }
+       .primary-btn { background:linear-gradient(110deg,#315cff 0%,#426fff 52%,#16bfcf 100%); box-shadow:0 9px 22px rgba(49,92,255,.27); border-radius:12px; }
+       .primary-btn:hover { box-shadow:0 13px 28px rgba(49,92,255,.34); }
+       .stat-card { border:1px solid #e0e7f5; border-radius:19px; padding:21px; box-shadow:0 8px 24px rgba(23,42,82,.045); }
+       .stat-card:nth-child(1) { background:linear-gradient(145deg,#fff 55%,#eaf0ff); }
+       .stat-card:nth-child(2) { background:linear-gradient(145deg,#fff 55%,#e4fbf4); }
+       .stat-card:nth-child(3) { background:linear-gradient(145deg,#fff 55%,#f0eaff); }
+       .stat-card:nth-child(4) { background:linear-gradient(145deg,#fff 55%,#fff0e3); }
+       .stat-card:hover { box-shadow:0 16px 35px rgba(30,55,110,.11); border-color:#cbd8f3; }
+       .stat-icon { width:43px; height:43px; border-radius:14px; }
+       .stat-icon.blue { color:#315cff; background:#dfe8ff; }
+       .stat-icon.green { color:#079b70; background:#d8f8eb; }
+       .stat-icon.purple { color:#8052dc; background:#e9ddff; }
+       .stat-icon.orange { color:#d97819; background:#ffead3; }
+       .stat-trend { color:#087f60; background:#d9f8eb; }
+       .stat-label { color:#697b9b; }
+       .stat-value { color:#142142; font-size:31px; }
+       .stat-description { color:#7e8daa; }
+       .dash-panel,.simple-page-panel { border:1px solid #dfe6f3; border-radius:19px; box-shadow:0 9px 28px rgba(23,42,82,.055); }
+       .panel-heading h3,.simple-page-panel h3 { color:#172447; }
+       .panel-heading p,.simple-page-panel > p { color:#7b8ba8; }
+       .view-all-btn { color:#315cff; }
+       .qr-table th { background:#f0f4ff; color:#687a9c; }
+       .qr-table td { border-color:#edf1f8; }
+       .qr-table tbody tr:hover { background:#f5f8ff; }
+       .item-icon.blue { color:#315cff; background:#e0e9ff; }
+       .item-icon.purple { color:#8052dc; background:#eee5ff; }
+       .item-icon.orange { color:#d97819; background:#ffead3; }
+       .item-icon.green { color:#079b70; background:#d8f8eb; }
+       .code-text { color:#607394; }
+       .status-pill.active { color:#087f60; background:#d9f8eb; }
+       .status-pill.inactive { color:#69758b; background:#e9edf4; }
+       .more-btn:hover { color:#315cff; background:#e7edff; }
+       .activity-icon { background:#e0e9ff; color:#315cff; }
+       .activity-icon.success { background:#d9f8eb; color:#079b70; }
+       .activity-info p { color:#7182a0; }
+       .activity-status { color:#07845f; }
+       .family-card { border-color:#e0e7f3; background:linear-gradient(145deg,#fff,#f8faff); border-radius:15px; }
+       .family-avatar { background:#eee5ff; color:#8052dc; }
+       .family-avatar.blue { background:#e0e9ff; color:#315cff; }
+       .family-state { color:#07845f; }
+       .family-add-card { border-color:#aebff0; color:#315cff; background:#f2f6ff; }
+       .safety-banner { border:1px solid #c8d7ff; border-radius:19px; background:linear-gradient(110deg,#172b59 0%,#244b9c 58%,#087f9c 100%); box-shadow:0 12px 28px rgba(27,65,145,.16); }
+       .banner-icon { background:rgba(255,255,255,.15); color:#71edf0; box-shadow:none; }
+       .banner-left h3 { color:#fff; }
+       .banner-left p { color:#d1def8; }
+       .banner-action { color:#17336e; background:#fff; border:0; border-radius:10px; }
+       .settings-row { border-color:#e9eef7; }
+       .settings-row strong { color:#182649; }
+       .settings-row span { color:#7182a0; }
+       .modal-backdrop { background:rgba(8,17,39,.68); backdrop-filter:blur(9px); }
+       .create-modal { border:1px solid #e0e7f4; border-radius:23px; box-shadow:0 30px 90px rgba(5,15,40,.35); }
+       .dash-toast { background:#142448; color:#fff; box-shadow:0 12px 35px rgba(10,24,55,.25); }
+       .qr-preview-card { border:1px solid #e0e7f4; border-radius:18px; background:linear-gradient(145deg,#f7f9ff,#fff); }
+       .secondary-btn { border-color:#dce4f3; color:#405477; }
+       .filter-select,.table-search { border-color:#dce4f3; background:#fff; }
+       .table-footer { color:#7586a4; }
+       @media (max-width:900px) {
+         .dash-sidebar { box-shadow:18px 0 45px rgba(7,18,44,.28); }
+       }
+
+       /* Band shop */
+       .shop-hero { display:grid; grid-template-columns:1.1fr .9fr; min-height:300px; overflow:hidden; border-radius:25px; padding:34px 42px; color:#fff; background:linear-gradient(118deg,#10265a 0%,#174a9b 53%,#087f91 100%); position:relative; box-shadow:0 18px 42px rgba(22,66,143,.2); }
+       .shop-hero-copy { position:relative; z-index:2; max-width:520px; }
+       .shop-eyebrow,.shop-kicker { display:inline-flex; align-items:center; gap:7px; font-size:10px; font-weight:900; letter-spacing:1.5px; color:#69e7e1; }
+       .shop-hero h2 { margin:15px 0 10px; font-size:clamp(29px,3.5vw,43px); line-height:1.08; letter-spacing:-1.6px; color:#fff; }
+       .shop-hero h2 em { color:#78f0df; font-style:normal; }
+       .shop-hero-copy>p { color:#d0e0ff; font-size:13px; line-height:1.75; max-width:440px; }
+       .shop-hero-points { display:flex; flex-wrap:wrap; gap:18px; margin-top:22px; color:#e5f5ff; font-size:11px; font-weight:700; }
+       .shop-hero-points span { display:flex; align-items:center; gap:7px; }
+       .shop-hero-points svg { color:#6df0d9; }
+       .shop-hero-art { position:relative; min-height:230px; display:grid; place-items:center; }
+       .shop-orbit { position:absolute; border:1px solid rgba(255,255,255,.18); border-radius:50%; transform:rotate(-22deg); }
+       .orbit-one { width:300px;height:180px; }.orbit-two { width:230px;height:140px;transform:rotate(32deg); }
+       .band-visual { position:relative; width:210px;height:130px; transform:rotate(-18deg); filter:drop-shadow(0 24px 20px rgba(0,0,0,.28)); }
+       .band-strap { position:absolute; left:15px;right:15px;top:42px;height:48px;border-radius:30px;background:linear-gradient(90deg,#101a36,#344b7d 22%,#111d3d 50%,#49618e 78%,#111a34);border:5px solid #263a67; }
+       .band-face { position:absolute;left:74px;top:16px;width:64px;height:96px;border-radius:19px;background:linear-gradient(145deg,#fff,#dbe8ff);border:5px solid #a9c6ed;color:#173a79;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 0 0 2px #fff; }
+       .band-face small { font-size:6px;font-weight:900;letter-spacing:1px; }
+       .floating-tag { position:absolute;right:1%;bottom:20px;padding:9px 13px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:rgba(255,255,255,.13);backdrop-filter:blur(8px);font-size:9px;font-weight:900;letter-spacing:1.3px;color:#fff; }
+       .shop-section-heading { display:flex;align-items:end;justify-content:space-between;gap:15px;margin:32px 0 17px; }
+       .shop-section-heading h2 { margin:6px 0 3px;color:#17284b;font-size:24px;letter-spacing:-.7px; }.shop-section-heading p { margin:0;color:#7888a5;font-size:12px; }
+       .shop-cart-button { display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #d9e3f4;border-radius:12px;background:#fff;color:#21365f;font-weight:800;cursor:pointer; }.shop-cart-button b { display:grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:#e8efff;color:#2453b5;font-size:11px; }
+       .band-product-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px; }
+       .band-product-card { overflow:hidden;border:1px solid #e2e9f5;border-radius:20px;background:#fff;box-shadow:0 7px 24px rgba(25,48,91,.055);transition:transform .2s,box-shadow .2s; }.band-product-card:hover { transform:translateY(-4px);box-shadow:0 16px 34px rgba(25,48,91,.12); }
+       .product-art { height:185px;position:relative;display:grid;place-items:center;overflow:hidden; }.product-art.sunset { background:radial-gradient(circle at 50% 50%,#fff0d8,#ffe4bd 58%,#ffddb0); }.product-art.ocean { background:radial-gradient(circle at 50% 50%,#e4efff,#cbdcff 60%,#b8d0ff); }.product-art.violet { background:radial-gradient(circle at 50% 50%,#f0eaff,#ded4ff 60%,#d2c4ff); }
+       .product-tag { position:absolute;left:14px;top:13px;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,.8);color:#34517f;font-size:8px;font-weight:900;letter-spacing:.8px; }
+       .product-band { width:142px;height:80px;border-radius:45px;background:linear-gradient(100deg,color-mix(in srgb,var(--band-color),#172344 35%),var(--band-color),color-mix(in srgb,var(--band-color),#172344 25%));display:grid;place-items:center;transform:rotate(-13deg);box-shadow:0 15px 20px rgba(33,45,75,.2);border:7px solid rgba(255,255,255,.3); }
+       .product-band-face { width:54px;height:62px;border-radius:14px;background:linear-gradient(145deg,#fff,#e4ecfa);border:4px solid #c4d2e9;color:#24447b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 4px 8px rgba(20,40,80,.18); }.product-band-face small {font-size:7px;font-weight:900;letter-spacing:1px;}
+       .product-stock { position:absolute;right:13px;bottom:12px;display:flex;align-items:center;gap:5px;font-size:9px;font-weight:800;color:#425678; }.product-stock i { width:6px;height:6px;border-radius:50%;background:#18ad79; }
+       .product-details { padding:17px; }.product-title-row { display:flex;align-items:start;justify-content:space-between;gap:8px; }.product-title-row h3 { margin:0;color:#1b2c50;font-size:14px; }.product-title-row strong { color:#1648a1;font-size:16px;white-space:nowrap; }.product-details>p { min-height:35px;margin:8px 0 12px;color:#71809b;font-size:11px;line-height:1.6; }
+       .product-meta { display:flex;gap:13px;padding:10px 0;border-top:1px solid #edf1f7;color:#687c9d;font-size:9px;font-weight:700; }.product-meta span { display:flex;align-items:center;gap:5px; }.product-meta svg {color:#268e9b;}
+       .product-add-btn { width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border:0;border-radius:10px;background:linear-gradient(100deg,#2459c2,#087f9c);color:#fff;font-size:11px;font-weight:850;cursor:pointer;box-shadow:0 6px 13px rgba(30,83,175,.16); }.product-add-btn svg:last-child {margin-left:auto;}
+       .shop-trust-strip { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;padding:17px;border:1px solid #e2eafa;border-radius:16px;background:linear-gradient(110deg,#f7faff,#f0fbfc); }.shop-trust-strip>div {display:flex;align-items:center;gap:10px;color:#2458a9;}.shop-trust-strip span {display:flex;flex-direction:column;gap:3px;}.shop-trust-strip b {font-size:10px;color:#23375e;}.shop-trust-strip small {font-size:9px;color:#7888a3;}
+       .cart-summary-panel {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:18px;padding:19px 21px;border:1px solid #cbdafa;border-radius:16px;background:#f5f8ff;}.cart-summary-panel h3 {margin:5px 0;color:#1b2d53;font-size:15px;}.cart-summary-panel p {margin:0;color:#7786a2;font-size:10px;}.cart-summary-total {display:flex;align-items:center;gap:17px;}.cart-summary-total>strong {font-size:21px;color:#1749a0;}.cart-summary-total .primary-btn {white-space:nowrap;}
+       .order-lines {padding:12px 14px;margin:4px 0 17px;border:1px solid #e6ecf6;border-radius:13px;background:#f8faff;}.order-line {display:flex;align-items:center;gap:10px;padding:9px 0;color:#334666;font-size:12px;}.order-line span {flex:1;font-weight:700;}.order-line small {color:#8290a8;}.order-line strong {color:#1b4da5;}.order-line button {border:0;background:transparent;color:#9a5670;cursor:pointer;}.order-total {display:flex;justify-content:space-between;border-top:1px solid #e1e8f3;padding-top:12px;margin-top:5px;font-size:12px;font-weight:800;color:#24385e;}.order-total strong {font-size:17px;color:#164ba5;}.empty-cart {display:grid;justify-items:center;padding:25px;color:#6680a9;}.empty-cart strong {margin-top:10px;color:#263b62;}.empty-cart p {font-size:12px;}
+       @media(max-width:900px){.shop-hero{grid-template-columns:1fr;padding:27px}.shop-hero-art{min-height:190px}.band-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+       @media(max-width:600px){.band-product-grid{grid-template-columns:1fr}.shop-section-heading{align-items:start}.shop-trust-strip{grid-template-columns:1fr}.cart-summary-panel,.cart-summary-total{align-items:stretch;flex-direction:column}.cart-summary-total{gap:10px}.shop-hero{padding:24px}.shop-hero-art{min-height:170px}}
+
+       @media (prefers-reduced-motion: reduce) {
+         .qr-dashboard *, .qr-dashboard *::before, .qr-dashboard *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+       }
+
+     `}</style>
+
+      {/* Sidebar */}
+      <aside className={`dash-sidebar ${showSidebar ? "open" : ""}`}>
+        <a href="/" className="dash-brand">
+          <div className="brand-icon">
+            <ShieldCheck size={23} />
+          </div>
+          <span>QR<span>Safety</span></span>
+        </a>
+
+        <div className="nav-caption">MAIN MENU</div>
+
+        <nav className="dash-nav">
+          {navItems.map((nav) => {
+            const Icon = nav.icon;
+
+            return (
+              <button
+                key={nav.label}
+                className={`nav-link ${
+                  activePage === nav.label ? "active" : ""
+                }`}
+                onClick={() => {
+                  setActivePage(nav.label);
+                  setShowSidebar(false);
+                }}
+              >
+                <Icon size={18} />
+                {nav.label}
+
+                {nav.label === "My QR Codes" && (
+                  <span className="nav-count">{items.length}</span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="nav-caption" style={{ marginTop: 32 }}>
+          PREFERENCES
+        </div>
+
+        <button
+          className={`nav-link ${
+            activePage === "Settings" ? "active" : ""
+          }`}
+          onClick={() => {
+            setActivePage("Settings");
+            setShowSidebar(false);
+          }}
+        >
+          <Settings size={18} />
+          Settings
+        </button>
+
+        <div className="sidebar-spacer" />
+
+        <div className="sidebar-help">
+          <div className="help-icon">
+            <Sparkles size={19} />
+          </div>
+          <h4>Need some help?</h4>
+          <p>
+            Learn how QR Safety keeps your belongings and family connected.
+          </p>
+          <button
+            className="help-link"
+            onClick={() => notify("Help center coming soon.")}
+          >
+            Visit Help Center →
+          </button>
+        </div>
+
+        <div className="sidebar-profile">
+          <div className="profile-avatar">VB</div>
+          <div className="profile-meta">
+            <strong>Welcome User</strong>
+            <span>Personal Account</span>
+          </div>
+          <button
+            className="sidebar-logout"
+            onClick={() => notify("Connect your logout handler here.")}
+            title="Logout"
+          >
+            <LogOut size={16} />
+          </button>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <main className="dash-main">
+        <header className="dash-topbar">
+          <div className="topbar-left">
+            <button
+              className="mobile-menu"
+              onClick={() => setShowSidebar(!showSidebar)}
+            >
+              {showSidebar ? <X size={21} /> : <Menu size={21} />}
+            </button>
+
+            <div>
+              <h1>{pageTitle[activePage]}</h1>
+              <p>Manage your safety from one place.</p>
+            </div>
+          </div>
+
+          <div className="topbar-actions">
+            <div className="top-search">
+              <Search size={15} />
+              <input placeholder="Search anything..." />
+            </div>
+
+            <div className="notification-wrap">
+              <button
+                className="icon-btn"
+                onClick={() =>
+                  setShowNotifications(!showNotifications)
+                }
+              >
+                <Bell size={18} />
+                <span className="notification-dot" />
+              </button>
+
+              {showNotifications && (
+                <div className="notification-popover">
+                  <strong>Notifications</strong>
+                  <p>
+                    Your dashboard is ready. New scan notifications will
+                    appear here when your backend is connected.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="top-user">
+              <div className="top-user-avatar">VB</div>
+              <div>
+                <strong>Welcome User</strong>
+                <span>Account Owner</span>
+              </div>
+              <ChevronDown size={14} color="#9aa5b7" />
+            </div>
+          </div>
+        </header>
+
+        <div className="dash-content">
+          {activePage === "Overview" && (
+            <>
+              <section className="welcome-row">
+                <div>
+                  <h2>Welcome back! 👋</h2>
+                  <p>
+                    Here's what's happening with your QR Safety account.
+                  </p>
+                </div>
+
+                <button
+                  className="primary-btn"
+                  onClick={() => setShowCreate(true)}
+                >
+                  <Plus size={17} />
+                  Create New QR
+                </button>
+              </section>
+
+              {/* Statistics */}
+              <section className="stats-grid">
+                <div className="stat-card">
+                  <div className="stat-top">
+                    <div className="stat-icon blue">
+                      <QrCode size={20} />
+                    </div>
+                    <span className="stat-trend">
+                      <ArrowUpRight size={12} /> Active
+                    </span>
+                  </div>
+                  <div className="stat-label">Total QR Codes</div>
+                  <div className="stat-value">{items.length}</div>
+                  <div className="stat-description">
+                    All registered QR codes
+                  </div>
+                </div>
+
+                <div className="stat-card">
+                  <div className="stat-top">
+                    <div className="stat-icon green">
+                      <ShieldCheck size={20} />
+                    </div>
+                    <span className="stat-trend">
+                      <CheckCircle2 size={12} /> Live
+                    </span>
+                  </div>
+                  <div className="stat-label">Active QR Codes</div>
+                  <div className="stat-value">{activeCount}</div>
+                  <div className="stat-description">
+                    Currently enabled
+                  </div>
+                </div>
+
+                <div className="stat-card">
+                  <div className="stat-top">
+                    <div className="stat-icon purple">
+                      <Activity size={20} />
+                    </div>
+                    <span className="stat-trend">
+                      <ArrowUpRight size={12} /> Total
+                    </span>
+                  </div>
+                  <div className="stat-label">Total QR Scans</div>
+                  <div className="stat-value">{totalScans}</div>
+                  <div className="stat-description">
+                    Recorded scan events
+                  </div>
+                </div>
+
+                <div className="stat-card">
+                  <div className="stat-top">
+                    <div className="stat-icon orange">
+                      <Users size={20} />
+                    </div>
+                    <span className="stat-trend">Profiles</span>
+                  </div>
+                  <div className="stat-label">Family Profiles</div>
+                  <div className="stat-value">{familyMembers.length}</div>
+                  <div className="stat-description">
+                    Demo family profiles
+                  </div>
+                </div>
+              </section>
+
+              {/* QR table and activity */}
+              <section className="overview-grid">
+                {renderItemTable()}
+
+                <div className="dash-panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h3>Recent Scan Activity</h3>
+                      <p>Latest QR code activity.</p>
+                    </div>
+
+                    <button
+                      className="view-all-btn"
+                      onClick={() => setActivePage("Scan Activity")}
+                    >
+                      View all <ChevronRight size={15} />
+                    </button>
+                  </div>
+
+                  <div className="activity-list">
+                    {activities.slice(0, 3).map((activity) => (
+                      <div className="activity-item" key={activity.id}>
+                        <div
+                          className={`activity-icon ${
+                            activity.type === "success" ? "success" : ""
+                          }`}
+                        >
+                          {activity.type === "success" ? (
+                            <MapPin size={17} />
+                          ) : (
+                            <ScanLine size={17} />
+                          )}
+                        </div>
+
+                        <div className="activity-info">
+                          <strong>{activity.name}</strong>
+                          <p>{activity.location}</p>
+                          <span className="activity-time">
+                            <Clock
+                              size={10}
+                              style={{
+                                display: "inline",
+                                verticalAlign: "middle",
+                              }}
+                            />{" "}
+                            {activity.time}
+                          </span>
+                          <div className="activity-status">
+                            {activity.status}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* Family section */}
+              <section className="dash-panel">
+                <div className="panel-heading">
+                  <div>
+                    <h3>Family Safety</h3>
+                    <p>Manage your connected family profiles.</p>
+                  </div>
+
+                  <button
+                    className="view-all-btn"
+                    onClick={() => setActivePage("Family Safety")}
+                  >
+                    Manage family <ChevronRight size={15} />
+                  </button>
+                </div>
+
+                <div className="family-grid">
+                  {familyMembers.map((member) => (
+                    <div className="family-card" key={member.id}>
+                      <div
+                        className={`family-avatar ${
+                          member.color === "blue" ? "blue" : ""
+                        }`}
+                      >
+                        <UserRound size={21} />
+                      </div>
+
+                      <div className="family-meta">
+                        <strong>{member.name}</strong>
+                        <span>{member.relation}</span>
+                      </div>
+
+                      <span
+                        className={`family-state ${
+                          member.status === "Setup needed" ? "pending" : ""
+                        }`}
+                      >
+                        {member.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Safety banner */}
+              <section className="safety-banner">
+                <div className="banner-left">
+                  <div className="banner-icon">
+                    <ShieldCheck size={25} />
+                  </div>
+                  <div>
+                    <h3>Your safety network starts with one QR code.</h3>
+                    <p>
+                      Register another belonging or family profile to stay
+                      prepared.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  className="banner-action"
+                  onClick={() => setShowCreate(true)}
+                >
+                  Add New QR <ArrowUpRight size={13} />
+                </button>
+              </section>
+            </>
+          )}
+
+          {activePage === "My QR Codes" && (
+            <>
+              <section className="welcome-row">
+                <div>
+                  <h2>All your QR codes</h2>
+                  <p>Manage, search and control your registered QR codes.</p>
+                </div>
+                <button
+                  className="primary-btn"
+                  onClick={() => setShowCreate(true)}
+                >
+                  <Plus size={17} /> Create New QR
+                </button>
+              </section>
+
+              {renderItemTable()}
+            </>
+          )}
+
+          {activePage === "Family Safety" && (
+            <>
+              <section className="welcome-row">
+                <div>
+                  <h2>Your Family Profiles</h2>
+                  <p>Manage the people connected to your safety network.</p>
+                </div>
+                <button
+                  className="primary-btn"
+                  onClick={() => notify("Connect your family registration flow.")}
+                >
+                  <Plus size={17} /> Add Family Member
+                </button>
+              </section>
+
+              <div className="dash-panel">
+                <div className="panel-heading">
+                  <div>
+                    <h3>Connected Profiles</h3>
+                    <p>Family profiles and their QR registration status.</p>
+                  </div>
+                </div>
+
+                <div className="family-grid">
+                  {familyMembers.map((member) => (
+                    <div className="family-card" key={member.id}>
+                      <div
+                        className={`family-avatar ${
+                          member.color === "blue" ? "blue" : ""
+                        }`}
+                      >
+                        <UserRound size={22} />
+                      </div>
+                      <div className="family-meta">
+                        <strong>{member.name}</strong>
+                        <span>{member.relation}</span>
+                        <span>{member.code}</span>
+                      </div>
+                      <span
+                        className={`family-state ${
+                          member.status === "Setup needed" ? "pending" : ""
+                        }`}
+                      >
+                        {member.status}
+                      </span>
+                    </div>
+                  ))}
+
+                  <button
+                    className="family-add-card"
+                    onClick={() => notify("Connect your family registration flow.")}
+                  >
+                    <Plus size={19} /> Add another family member
+                  </button>
+                </div>
+              </div>
+
+              <div className="safety-banner">
+                <div className="banner-left">
+                  <div className="banner-icon">
+                    <Heart size={22} />
+                  </div>
+                  <div>
+                    <h3>Keep your family information up to date.</h3>
+                    <p>
+                      Make sure emergency contact details are correct.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {activePage === "Scan Activity" && (
+            <>
+              <section className="welcome-row">
+                <div>
+                  <h2>Scan History</h2>
+                  <p>Review recent QR scans and location-sharing events.</p>
+                </div>
+              </section>
+
+              <div className="dash-panel activity-full">
+                <div className="panel-heading">
+                  <div>
+                    <h3>Recent Activity</h3>
+                    <p>Example activity data for the dashboard.</p>
+                  </div>
+                  <span className="status-pill active">Latest events</span>
+                </div>
+
+                <div className="activity-list">
+                  {activities.map((activity) => (
+                    <div className="activity-item" key={activity.id}>
+                      <div
+                        className={`activity-icon ${
+                          activity.type === "success" ? "success" : ""
+                        }`}
+                      >
+                        {activity.type === "success" ? (
+                          <MapPin size={18} />
+                        ) : (
+                          <ScanLine size={18} />
+                        )}
+                      </div>
+                      <div className="activity-info">
+                        <strong>{activity.name}</strong>
+                        <p>{activity.code}</p>
+                        <p>{activity.location}</p>
+                        <span className="activity-time">
+                          {activity.time}
+                        </span>
+                        <div className="activity-status">
+                          {activity.status}
+                        </div>
+                      </div>
+                      <ChevronRight size={17} color="#a0aabd" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="modal-note" style={{ marginTop: 18 }}>
+                <AlertCircle size={15} />
+                Scan history and finder locations will need to be fetched
+                from your backend. These entries are demonstration data.
+              </div>
+            </>
+          )}
+
+          {activePage === "Order a Band" && (
+            <>
+              <section className="shop-hero">
+                <div className="shop-hero-copy">
+                  <span className="shop-eyebrow"><Sparkles size={14} /> SAFETY THAT STAYS WITH THEM</span>
+                  <h2>Give your family<br />a little more <em>peace of mind.</em></h2>
+                  <p>Choose a comfortable, QR-enabled SafeTrust band. Every band can be linked to a family safety profile.</p>
+                  <div className="shop-hero-points"><span><ShieldCheck size={15}/> Durable & comfortable</span><span><QrCode size={15}/> Unique QR identity</span></div>
+                </div>
+                <div className="shop-hero-art"><div className="shop-orbit orbit-one"/><div className="shop-orbit orbit-two"/><div className="band-visual"><div className="band-strap"/><div className="band-face"><QrCode size={54}/><small>SAFETRUST</small></div></div><span className="floating-tag">STAY CONNECTED</span></div>
+              </section>
+
+              <div className="shop-section-heading">
+                <div><span className="shop-kicker">THE SAFETRUST COLLECTION</span><h2>Find the right band</h2><p>Available styles, ready to order.</p></div>
+                <button className="shop-cart-button" onClick={() => setShowBandOrder(true)}><ShoppingBag size={17}/> Cart <b>{bandCart.reduce((n, x) => n + x.qty, 0)}</b></button>
+              </div>
+
+              <div className="band-product-grid">
+                {[
+                  { id: "kids", name: "Kids Safety Band", desc: "Lightweight everyday protection for little explorers.", price: 499, color: "#ffbd59", tone: "sunset", stock: "In stock", tag: "MOST POPULAR", icon: "KIDS" },
+                  { id: "classic", name: "Classic Safety Band", desc: "A clean, minimal fit for teens and adults.", price: 599, color: "#5c8cff", tone: "ocean", stock: "In stock", tag: "EVERYDAY PICK", icon: "CLASSIC" },
+                  { id: "premium", name: "Premium Reflective Band", desc: "A premium finish with added low-light visibility.", price: 799, color: "#a78bfa", tone: "violet", stock: "Limited stock", tag: "PREMIUM", icon: "PREMIUM" },
+                ].map((product) => (
+                  <article className="band-product-card" key={product.id}>
+                    <div className={`product-art ${product.tone}`}><span className="product-tag">{product.tag}</span><div className="product-band" style={{ "--band-color": product.color }}><div className="product-band-face"><QrCode size={36}/><small>ST</small></div></div><span className="product-stock"><i/> {product.stock}</span></div>
+                    <div className="product-details"><div className="product-title-row"><h3>{product.name}</h3><strong>₹{product.price}</strong></div><p>{product.desc}</p><div className="product-meta"><span><ShieldCheck size={14}/> QR linked</span><span><Heart size={14}/> Family ready</span></div><button className="product-add-btn" onClick={() => { setBandCart((prev) => { const found = prev.find((x) => x.id === product.id); return found ? prev.map((x) => x.id === product.id ? { ...x, qty: x.qty + 1 } : x) : [...prev, { ...product, qty: 1 }]; }); notify(`${product.name} added to your cart.`); }}><Plus size={16}/> Add to cart <ArrowUpRight size={15}/></button></div>
+                  </article>
+                ))}
+              </div>
+
+              <div className="shop-trust-strip"><div><ShieldCheck size={20}/><span><b>Designed for safety</b><small>Comfort-first everyday wear</small></span></div><div><QrCode size={20}/><span><b>QR profile linking</b><small>Connect each band in your app</small></span></div><div><Package size={20}/><span><b>Order support</b><small>Delivery details collected at checkout</small></span></div></div>
+
+              {bandCart.length > 0 && <section className="cart-summary-panel"><div><span className="shop-kicker">YOUR SELECTION</span><h3>{bandCart.reduce((n, x) => n + x.qty, 0)} band(s) in your cart</h3><p>{bandCart.map((x) => `${x.name} × ${x.qty}`).join(" · ")}</p></div><div className="cart-summary-total"><strong>₹{bandCart.reduce((n, x) => n + x.price * x.qty, 0)}</strong><button className="primary-btn" onClick={() => setShowBandOrder(true)}>Continue to order <ChevronRight size={16}/></button></div></section>}
+            </>
+          )}
+
+          {activePage === "Settings" && (
+            <>
+              <section className="welcome-row">
+                <div>
+                  <h2>Account Settings</h2>
+                  <p>Manage your account and privacy preferences.</p>
+                </div>
+              </section>
+
+              <div className="simple-page-panel">
+                <h3>Personal Information</h3>
+                <p>Account details and profile preferences.</p>
+
+                <div className="settings-row">
+                  <div>
+                    <strong>Account Name</strong>
+                    <span>Welcome User</span>
+                  </div>
+                  <button
+                    className="secondary-btn"
+                    onClick={() => notify("Connect profile editing.")}
+                  >
+                    <Pencil size={12} /> Edit
+                  </button>
+                </div>
+
+                <div className="settings-row">
+                  <div>
+                    <strong>Email Address</strong>
+                    <span>Connect your account email here</span>
+                  </div>
+                  <CheckCircle2 size={18} color="#159866" />
+                </div>
+
+                <div className="settings-row">
+                  <div>
+                    <strong>Privacy & Location</strong>
+                    <span>Control how finder location information is used.</span>
+                  </div>
+                  <button
+                    className="secondary-btn"
+                    onClick={() => notify("Connect privacy settings.")}
+                  >
+                    Manage
+                  </button>
+                </div>
+
+                <div className="settings-row">
+                  <div>
+                    <strong>Notifications</strong>
+                    <span>Manage scan and account notifications.</span>
+                  </div>
+                  <button
+                    className="secondary-btn"
+                    onClick={() => notify("Connect notification preferences.")}
+                  >
+                    Manage
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </main>
+
+      {/* Create QR Modal */}
+      {showCreate && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setShowCreate(false)}
+        >
+          <div
+            className="create-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-top">
+              <div>
+                <div className="modal-icon">
+                  <QrCode size={22} />
+                </div>
+                <h2>Create New QR Code</h2>
+                <p>Register an item to add it to your safety dashboard.</p>
+              </div>
+
+              <button
+                className="close-modal"
+                onClick={() => setShowCreate(false)}
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreate}>
+              <div className="form-group">
+                <label>Item or profile name</label>
+                <input
+                  className="form-control"
+                  placeholder="e.g. School Backpack"
+                  value={form.name}
+                  onChange={(e) =>
+                    setForm({ ...form, name: e.target.value })
+                  }
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Category</label>
+                <select
+                  className="form-control"
+                  value={form.category}
+                  onChange={(e) =>
+                    setForm({ ...form, category: e.target.value })
+                  }
+                >
+                  <option>Personal Belongings</option>
+                  <option>Child Safety</option>
+                  <option>Electronics</option>
+                  <option>Travel & Luggage</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Item type</label>
+                <select
+                  className="form-control"
+                  value={form.type}
+                  onChange={(e) =>
+                    setForm({ ...form, type: e.target.value })
+                  }
+                >
+                  <option>Bag</option>
+                  <option>Wristband</option>
+                  <option>Keys</option>
+                  <option>Electronics</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div className="modal-note">
+                <ShieldCheck size={15} />
+                This demo adds the item to your dashboard. Connect your
+                registration API and QR generation service to create a
+                real, scannable QR code.
+              </div>
+
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setShowCreate(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="primary-btn">
+                  <Plus size={15} /> Add Item
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Item action modal */}
+      {selectedItem && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setSelectedItem(null)}
+        >
+          <div
+            className="create-modal item-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-top">
+              <div>
+                <h2>{selectedItem.name}</h2>
+                <p>Manage your registered item.</p>
+              </div>
+              <button
+                className="close-modal"
+                onClick={() => setSelectedItem(null)}
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            <div className="item-modal-code">
+              <QrCode size={25} />
+              <div>
+                <strong>{selectedItem.code}</strong>
+                <span>{selectedItem.category}</span>
+              </div>
+            </div>
+
+            <button
+              className="modal-option"
+              onClick={() => {
+                toggleStatus(selectedItem.id);
+                setSelectedItem(null);
+              }}
+            >
+              <Shield size={16} />
+              {selectedItem.status === "Active"
+                ? "Deactivate QR code"
+                : "Activate QR code"}
+            </button>
+
+            <button
+              className="modal-option"
+              onClick={() => {
+                setQrPreviewItem(selectedItem);
+                setSelectedItem(null);
+              }}
+            >
+              <Eye size={16} /> View QR code
+            </button>
+
+            <button
+              className="modal-option"
+              onClick={() => {
+                setQrPreviewItem(selectedItem);
+                setSelectedItem(null);
+              }}
+            >
+              <Download size={16} /> View & download QR code
+            </button>
+
+            <button
+              className="modal-option danger"
+              onClick={() => deleteItem(selectedItem.id)}
+            >
+              <Trash2 size={16} /> Remove item
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showBandOrder && (
+        <div className="modal-backdrop" onClick={() => setShowBandOrder(false)}>
+          <div className="create-modal band-order-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-top"><div><div className="modal-icon"><ShoppingBag size={21}/></div><h2>Complete your band order</h2><p>Review your selection and share delivery details.</p></div><button className="close-modal" onClick={() => setShowBandOrder(false)}><X size={17}/></button></div>
+            {bandCart.length === 0 ? <div className="empty-cart"><ShoppingBag size={30}/><strong>Your cart is empty</strong><p>Add a safety band to get started.</p></div> : <>
+              <div className="order-lines">{bandCart.map((item) => <div className="order-line" key={item.id}><span>{item.name} <small>× {item.qty}</small></span><strong>₹{item.price * item.qty}</strong><button onClick={() => setBandCart((prev) => prev.filter((x) => x.id !== item.id))} aria-label={`Remove ${item.name}`}><Trash2 size={14}/></button></div>)}<div className="order-total"><span>Estimated total</span><strong>₹{bandCart.reduce((n, x) => n + x.price * x.qty, 0)}</strong></div></div>
+              <form onSubmit={(e) => { e.preventDefault(); notify("Order request submitted in demo mode. Connect your payment and order API to accept live orders."); setBandCart([]); setShowBandOrder(false); setBandOrderForm({ name: "", phone: "", address: "" }); }}>
+                <div className="form-group"><label>Full name</label><input className="form-control" required placeholder="Name for delivery" value={bandOrderForm.name} onChange={(e) => setBandOrderForm({ ...bandOrderForm, name: e.target.value })}/></div>
+                <div className="form-group"><label>Mobile number</label><input className="form-control" required type="tel" pattern="[0-9+() -]{8,}" placeholder="Your contact number" value={bandOrderForm.phone} onChange={(e) => setBandOrderForm({ ...bandOrderForm, phone: e.target.value })}/></div>
+                <div className="form-group"><label>Delivery address</label><textarea className="form-control" required rows="3" placeholder="House, street, city, PIN code" value={bandOrderForm.address} onChange={(e) => setBandOrderForm({ ...bandOrderForm, address: e.target.value })}/></div>
+                <div className="modal-note"><ShieldCheck size={15}/> Demo checkout only — connect inventory, shipping and payment APIs before accepting real orders.</div>
+                <div className="modal-actions"><button type="button" className="secondary-btn" onClick={() => setShowBandOrder(false)}>Keep shopping</button><button type="submit" className="primary-btn">Place order request <ArrowUpRight size={15}/></button></div>
+              </form>
+            </>}
+          </div>
+        </div>
+      )}
+
+      {/* QR code preview modal */}
+      {qrPreviewItem && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setQrPreviewItem(null)}
+        >
+          <div
+            className="create-modal qr-preview-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-top">
+              <div style={{ textAlign: "left" }}>
+                <div className="modal-icon">
+                  <QrCode size={22} />
+                </div>
+                <h2>Your QR Code</h2>
+                <p>Scan this code to identify the registered item.</p>
+              </div>
+              <button
+                className="close-modal"
+                onClick={() => setQrPreviewItem(null)}
+                aria-label="Close QR preview"
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            <div className="qr-preview-card">
+              <img
+                className="qr-preview-image"
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=500x500&format=png&data=${encodeURIComponent(`${window.location.origin}/scan/${qrPreviewItem.code}`)}`}
+                alt={`QR code for ${qrPreviewItem.name}`}
+              />
+              <strong>{qrPreviewItem.name}</strong>
+              <span>{qrPreviewItem.code}</span>
+            </div>
+
+            <div className="qr-preview-actions">
+              <a
+                className="primary-btn"
+                href={`https://api.qrserver.com/v1/create-qr-code/?size=500x500&format=png&data=${encodeURIComponent(`${window.location.origin}/scan/${qrPreviewItem.code}`)}`}
+                download={`${qrPreviewItem.code}.png`}
+                target="_blank"
+                rel="noreferrer"
+                style={{ textDecoration: "none" }}
+              >
+                <Download size={15} /> Download QR
+              </a>
+              <button
+                className="secondary-btn"
+                onClick={() => setQrPreviewItem(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className="dash-toast">
+          <CheckCircle2 size={16} color="#75dfaa" />
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
