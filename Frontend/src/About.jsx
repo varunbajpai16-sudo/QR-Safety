@@ -1,4 +1,5 @@
 
+
 import React from "react";
 import {useNavigate} from "react-router-dom";
 import {
@@ -89,13 +90,13 @@ export default function HowItWorks() {
   return (
     <main className="how-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+        
 
         .how-page {
-          --primary: #2864e8;
+          --primary: #079be8;
           --dark: #101a39;
           --muted: #71809c;
-          font-family: 'DM Sans', sans-serif;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           background: #f7faff;
           color: var(--dark);
           min-height: 100vh;
@@ -121,7 +122,7 @@ export default function HowItWorks() {
           display: flex;
           align-items: center;
           gap: 10px;
-          font-family: Manrope, sans-serif;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size: 21px;
           font-weight: 800;
           color: var(--dark);
@@ -134,9 +135,9 @@ export default function HowItWorks() {
           display: grid;
           place-items: center;
           border-radius: 13px;
-          background: linear-gradient(135deg, #367af8, #174bd0);
+          background: linear-gradient(135deg, #079be8, #087fc0);
           color: white;
-          box-shadow: 0 7px 18px #2864e83b;
+          box-shadow: 0 7px 18px #079be83b;
         }
 
         .how-nav {
@@ -171,13 +172,13 @@ export default function HowItWorks() {
 
         .how-btn-primary {
           color: white;
-          background: linear-gradient(110deg, #347af6, #2056dc);
-          box-shadow: 0 7px 18px #2864e82b;
+          background: linear-gradient(110deg, #079be8, #087fc0);
+          box-shadow: 0 7px 18px #079be82b;
         }
 
         .how-btn-primary:hover {
           transform: translateY(-3px);
-          box-shadow: 0 12px 25px #2864e844;
+          box-shadow: 0 12px 25px #079be844;
         }
 
         .how-hero {
@@ -194,8 +195,8 @@ export default function HowItWorks() {
           gap: 9px;
           padding: 9px 14px;
           border-radius: 30px;
-          background: #eaf1ff;
-          color: #2864e8;
+          background: #e8f6ff;
+          color: #079be8;
           font-size: 11px;
           font-weight: 800;
           letter-spacing: 1.2px;
@@ -204,13 +205,13 @@ export default function HowItWorks() {
         .how-dot {
           width: 7px;
           height: 7px;
-          background: #347af6;
+          background: #079be8;
           border-radius: 50%;
-          box-shadow: 0 0 0 4px #347af620;
+          box-shadow: 0 0 0 4px #079be820;
         }
 
         .how-hero h1 {
-          font-family: Manrope, sans-serif;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size: clamp(40px, 5vw, 62px);
           line-height: 1.13;
           letter-spacing: -2.7px;
@@ -218,7 +219,7 @@ export default function HowItWorks() {
           font-weight: 800;
         }
 
-        .how-hero h1 span { color: #2864e8; }
+        .how-hero h1 span { color: #079be8; }
 
         .how-hero-copy > p {
           font-size: 16px;
@@ -240,7 +241,7 @@ export default function HowItWorks() {
           gap: 8px;
           align-items: center;
           text-decoration: none;
-          color: #2864e8;
+          color: #079be8;
           font-size: 14px;
           font-weight: 700;
         }
@@ -257,7 +258,7 @@ export default function HowItWorks() {
           width: 360px;
           height: 360px;
           border-radius: 50%;
-          background: radial-gradient(circle, #dbe8ff 0%, #edf4ff 58%, #f7faff 72%);
+          background: radial-gradient(circle, #dff2ff 0%, #eef7ff 58%, #f7faff 72%);
         }
 
         .how-qr-card {
@@ -284,7 +285,7 @@ export default function HowItWorks() {
           align-items: center;
           justify-content: center;
           gap: 8px;
-          color: #2864e8;
+          color: #079be8;
           font-weight: 800;
           font-size: 14px;
           margin-bottom: 20px;
@@ -311,7 +312,7 @@ export default function HowItWorks() {
         .how-qr-pattern span:nth-child(3n),
         .how-qr-pattern span:nth-child(7n) { opacity: .15; }
 
-        .how-qr-pattern span:nth-child(2n) { background: #2864e8; }
+        .how-qr-pattern span:nth-child(2n) { background: #079be8; }
 
         .how-qr-caption {
           font-size: 12px;
@@ -335,7 +336,7 @@ export default function HowItWorks() {
           animation: howFloat 4s ease-in-out infinite;
         }
 
-        .how-floating svg { color: #2864e8; }
+        .how-floating svg { color: #079be8; }
 
         .how-floating.one { top: 55px; right: -5px; }
         .how-floating.two { bottom: 60px; left: -15px; animation-delay: 1s; }
@@ -349,7 +350,7 @@ export default function HowItWorks() {
         }
 
         .how-section-heading h2 {
-          font-family: Manrope, sans-serif;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size: clamp(30px, 4vw, 42px);
           letter-spacing: -1.5px;
           line-height: 1.2;
@@ -386,8 +387,8 @@ export default function HowItWorks() {
         }
 
         .how-step-number {
-          color: #c7d7f7;
-          font-family: Manrope, sans-serif;
+          color: #b9e4fb;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size: 35px;
           font-weight: 800;
         }
@@ -399,15 +400,15 @@ export default function HowItWorks() {
           place-items: center;
           border-radius: 17px;
           background: #edf3ff;
-          color: #2864e8;
+          color: #079be8;
           margin: 22px 0;
         }
 
-        .how-step.purple .how-step-icon { background: #f2edff; color: #8054e8; }
-        .how-step.green .how-step-icon { background: #e8f9f0; color: #16a36b; }
+        .how-step.purple .how-step-icon { background: #e8f6ff; color: #079be8; }
+        .how-step.green .how-step-icon { background: #e8f6ff; color: #079be8; }
 
         .how-step h3 {
-          font-family: Manrope, sans-serif;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size: 19px;
           margin: 0 0 12px;
           font-weight: 800;
@@ -449,15 +450,15 @@ export default function HowItWorks() {
           display: grid;
           place-items: center;
           background: #edf3ff;
-          color: #2864e8;
+          color: #079be8;
           border-radius: 21px;
         }
 
-        .how-usecase.purple .how-usecase-icon { background: #f2edff; color: #8054e8; }
-        .how-usecase.green .how-usecase-icon { background: #e9f9f1; color: #16a36b; }
+        .how-usecase.purple .how-usecase-icon { background: #e8f6ff; color: #079be8; }
+        .how-usecase.green .how-usecase-icon { background: #e8f6ff; color: #079be8; }
 
         .how-usecase-tag {
-          color: #2864e8;
+          color: #079be8;
           font-size: 10px;
           font-weight: 800;
           letter-spacing: 1px;
@@ -465,7 +466,7 @@ export default function HowItWorks() {
         }
 
         .how-usecase h3 {
-          font-family: Manrope, sans-serif;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size: 20px;
           margin: 7px 0;
           font-weight: 800;
@@ -494,7 +495,7 @@ export default function HowItWorks() {
           gap: 5px;
         }
 
-        .how-points svg { color: #16a36b; }
+        .how-points svg { color: #079be8; }
 
         .how-usecase-arrow {
           color: #9aabc6;
@@ -508,7 +509,7 @@ export default function HowItWorks() {
         }
 
         .how-scan-section h2 {
-          font-family: Manrope, sans-serif;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size: 39px;
           letter-spacing: -1.5px;
           margin: 18px 0;
@@ -539,8 +540,8 @@ export default function HowItWorks() {
           display: grid;
           place-items: center;
           flex-shrink: 0;
-          background: #e6f8ef;
-          color: #12a36a;
+          background: #e8f6ff;
+          color: #079be8;
           border-radius: 50%;
         }
 
@@ -573,8 +574,8 @@ export default function HowItWorks() {
 
         .how-notification-header strong { font-size: 15px; }
         .how-live {
-          background: #e8f9f0;
-          color: #16a36b;
+          background: #e8f6ff;
+          color: #079be8;
           padding: 6px 10px;
           border-radius: 30px;
           font-size: 10px;
@@ -596,7 +597,7 @@ export default function HowItWorks() {
           display: grid;
           place-items: center;
           background: #e4edff;
-          color: #2864e8;
+          color: #079be8;
           border-radius: 13px;
         }
 
@@ -616,14 +617,14 @@ export default function HowItWorks() {
           display: flex;
           align-items: center;
           gap: 9px;
-          color: #16a36b;
+          color: #079be8;
           font-size: 12px;
           font-weight: 700;
           margin-top: 22px;
         }
 
         .how-privacy {
-          background: linear-gradient(120deg, #173d94, #2864e8);
+          background: linear-gradient(120deg, #101a39, #079be8);
           border-radius: 25px;
           padding: 50px;
           display: flex;
@@ -634,7 +635,7 @@ export default function HowItWorks() {
         }
 
         .how-privacy h2 {
-          font-family: Manrope, sans-serif;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size: 30px;
           margin: 13px 0;
           font-weight: 800;
@@ -664,7 +665,7 @@ export default function HowItWorks() {
         }
 
         .how-final h2 {
-          font-family: Manrope, sans-serif;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           font-size: clamp(32px, 4vw, 45px);
           letter-spacing: -1.5px;
           font-weight: 800;
@@ -729,16 +730,92 @@ export default function HowItWorks() {
           .how-privacy-icon { width: 75px; height: 75px; }
           .how-footer { flex-direction: column; text-align: center; }
         }
+
+        /* RakshTag brand alignment */
+        .how-page {
+          --primary: #079be8;
+          --dark: #101a39;
+          --muted: #64748b;
+          background: #f7faff;
+          color: #101a39;
+          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        .how-brand { color: #101a39; }
+        .how-brand-wordmark {
+          color: #101a39;
+          font-size: clamp(25px, 2.2vw, 32px);
+          line-height: 1;
+          font-weight: 750;
+          letter-spacing: -1.2px;
+          white-space: nowrap;
+        }
+        .how-brand-wordmark span { color: #079be8; }
+        .how-brand-icon {
+          background: linear-gradient(135deg, #079be8, #087fc0);
+          box-shadow: 0 7px 18px #079be83b;
+        }
+        .how-nav a:hover, .how-nav a.active,
+        .how-text-link, .how-usecase-tag { color: #079be8; }
+        .how-btn-primary {
+          background: linear-gradient(110deg, #079be8, #087fc0);
+          box-shadow: 0 7px 18px #079be82b;
+        }
+        .how-btn-primary:hover { box-shadow: 0 12px 25px #079be844; }
+        .how-eyebrow { background: #e8f6ff; color: #079be8; }
+        .how-dot { background: #079be8; box-shadow: 0 0 0 4px #079be820; }
+        .how-hero h1 span { color: #079be8; }
+        .how-visual-bg {
+          background: radial-gradient(circle, #dff2ff 0%, #eef7ff 58%, #f7faff 72%);
+        }
+        .how-qr-top, .how-floating svg { color: #079be8; }
+        .how-qr-pattern span:nth-child(2n) { background: #079be8; }
+        .how-step-icon, .how-usecase-icon, .how-notification-icon {
+          background: #e8f6ff;
+          color: #079be8;
+        }
+        .how-step.purple .how-step-icon,
+        .how-step.green .how-step-icon,
+        .how-usecase.purple .how-usecase-icon,
+        .how-usecase.green .how-usecase-icon {
+          background: #e8f6ff;
+          color: #079be8;
+        }
+        .how-step-number { color: #b9e4fb; }
+        .how-points svg, .how-scan-check, .how-notification-footer,
+        .how-live { color: #079be8; }
+        .how-scan-check { background: #e8f6ff; }
+        .how-live { background: #e8f6ff; }
+        .how-notification-body { background: #f1f8ff; }
+        .how-notification-icon { background: #e8f6ff; color: #079be8; }
+        .how-privacy {
+          background: linear-gradient(120deg, #101a39, #12345b);
+        }
+        .how-footer { border-color: #e2eaf4; }
+        .how-footer-brand .how-brand-wordmark { font-size: 20px; }
+        @media (max-width: 650px) {
+          .how-brand-wordmark { font-size: 25px; }
+          .how-header > .how-btn { background: linear-gradient(110deg, #079be8, #087fc0); }
+        }
+
       `}</style>
 
       <div className="how-shell">
         {/* NAVBAR */}
         <header className="how-header">
-          <a href="/" className="how-brand">
-            <span className="how-brand-icon">
-              <ShieldCheck size={25} strokeWidth={3} />
+          <a
+            href="/"
+            className="how-brand"
+            aria-label="RakshTag home"
+            style={{ gap: 12, textDecoration: "none", minWidth: "max-content" }}
+          >
+            <img
+              src="/raksh-tag-shield-transparent.png"
+              alt="RakshTag shield logo"
+              style={{ width: 58, height: 58, objectFit: "contain", display: "block" }}
+            />
+            <span className="how-brand-wordmark">
+              Raksh<span>Tag</span>
             </span>
-            QR Safety
           </a>
 
           <nav className="how-nav">
@@ -800,7 +877,7 @@ export default function HowItWorks() {
             <div className="how-qr-card">
               <div className="how-qr-top">
                 <ShieldCheck size={22} />
-                QR Safety
+                RakshTag
               </div>
 
               <div className="how-qr-pattern">
@@ -858,7 +935,7 @@ export default function HowItWorks() {
               <h2>One QR. Protection for what matters.</h2>
               <p>
                 Whether it's your child's wristband or your everyday essentials,
-                QR Safety helps people reconnect.
+                RakshTag helps people reconnect.
               </p>
             </div>
 
@@ -902,7 +979,7 @@ export default function HowItWorks() {
 
               <h2>
                 Found something?
-                <br /><span style={{ color: "#2864e8" }}>Help starts here.</span>
+                <br /><span style={{ color: "#079be8" }}>Help starts here.</span>
               </h2>
 
               <p>
@@ -982,7 +1059,7 @@ export default function HowItWorks() {
               <h2>Your information. Your control.</h2>
 
               <p>
-                QR Safety is designed around privacy. You choose the details
+                RakshTag is designed around privacy. You choose the details
                 you want to share on your QR profile. Only display information
                 that is necessary for someone to contact you or help.
               </p>
@@ -1014,14 +1091,18 @@ export default function HowItWorks() {
 
         {/* FOOTER */}
         <footer className="how-footer">
-          <a href="/" className="how-brand" style={{ fontSize: 16 }}>
-            <span className="how-brand-icon" style={{ width: 33, height: 33 }}>
-              <ShieldCheck size={19} />
+          <a href="/" className="how-brand how-footer-brand" aria-label="RakshTag home">
+            <img
+              src="/raksh-tag-shield-transparent.png"
+              alt="RakshTag shield logo"
+              style={{ width: 42, height: 42, objectFit: "contain", display: "block" }}
+            />
+            <span className="how-brand-wordmark">
+              Raksh<span>Tag</span>
             </span>
-            QR Safety
           </a>
 
-          <span>© {new Date().getFullYear()} QR Safety. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} RakshTag. All rights reserved.</span>
           <span>Made for a safer, more connected world.</span>
         </footer>
       </div>

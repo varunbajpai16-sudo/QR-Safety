@@ -31,13 +31,13 @@ export default function Login() {
   return (
     <main className="login-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
         .login-page {
-          --primary: #2864e8;
+          --primary: #079be8;
           --dark: #101a39;
           --muted: #71809c;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Inter', sans-serif;
           background: #f7faff;
           color: var(--dark);
           min-height: 100vh;
@@ -61,7 +61,7 @@ export default function Login() {
           align-items: center;
           gap: 10px;
           text-decoration: none;
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: 21px;
           font-weight: 800;
           color: var(--dark);
@@ -70,13 +70,17 @@ export default function Login() {
         .login-brand-icon {
           width: 43px;
           height: 43px;
-          display: grid;
-          place-items: center;
-          border-radius: 13px;
-          background: linear-gradient(135deg, #367af8, #174bd0);
-          color: white;
-          box-shadow: 0 7px 18px #2864e83b;
+          display: block;
+          object-fit: contain;
+          flex-shrink: 0;
         }
+
+        .login-brand-name {
+          color: #101a39;
+          letter-spacing: -0.7px;
+        }
+
+        .login-brand-name span { color: #079be8; }
 
         .login-header-right {
           display: flex;
@@ -115,15 +119,15 @@ export default function Login() {
           gap: 8px;
           padding: 9px 14px;
           border-radius: 30px;
-          background: #eaf1ff;
-          color: #2864e8;
+          background: #e7f5fd;
+          color: #079be8;
           font-size: 10px;
           font-weight: 800;
           letter-spacing: 1px;
         }
 
         .login-left h1 {
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: clamp(38px, 4.5vw, 56px);
           line-height: 1.15;
           letter-spacing: -2.5px;
@@ -131,7 +135,7 @@ export default function Login() {
           font-weight: 800;
         }
 
-        .login-left h1 span { color: #2864e8; }
+        .login-left h1 span { color: #079be8; }
 
         .login-left > p {
           color: var(--muted);
@@ -156,8 +160,8 @@ export default function Login() {
           border-radius: 50%;
           background: radial-gradient(
             circle,
-            #dce9ff 0%,
-            #eaf2ff 58%,
+            #dff2ff 0%,
+            #edf8ff 58%,
             #f7faff 75%
           );
         }
@@ -186,7 +190,7 @@ export default function Login() {
           align-items: center;
           justify-content: center;
           gap: 7px;
-          color: #2864e8;
+          color: #079be8;
           font-size: 13px;
           font-weight: 800;
           margin-bottom: 16px;
@@ -206,7 +210,7 @@ export default function Login() {
         }
 
         .login-qr-pattern span {
-          background: #172b51;
+          background: #101a39;
           border-radius: 2px;
         }
 
@@ -216,7 +220,7 @@ export default function Login() {
         }
 
         .login-qr-pattern span:nth-child(2n) {
-          background: #2864e8;
+          background: #079be8;
         }
 
         .login-qr-caption {
@@ -242,7 +246,7 @@ export default function Login() {
           animation: loginFloat 4s ease-in-out infinite;
         }
 
-        .login-floating svg { color: #2864e8; }
+        .login-floating svg { color: #079be8; }
 
         .login-floating.one {
           top: 35px;
@@ -289,13 +293,13 @@ export default function Login() {
           display: grid;
           place-items: center;
           border-radius: 16px;
-          background: #edf3ff;
-          color: #2864e8;
+          background: #e7f5fd;
+          color: #079be8;
           margin-bottom: 23px;
         }
 
         .login-card h2 {
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: 29px;
           font-weight: 800;
           letter-spacing: -1px;
@@ -331,8 +335,8 @@ export default function Login() {
         }
 
         .login-input-wrap:focus-within {
-          border-color: #2864e8;
-          box-shadow: 0 0 0 3px #2864e814;
+          border-color: #079be8;
+          box-shadow: 0 0 0 3px #079be814;
           background: white;
         }
 
@@ -385,13 +389,13 @@ export default function Login() {
         }
 
         .login-remember input {
-          accent-color: #2864e8;
+          accent-color: #079be8;
           width: 14px;
           height: 14px;
         }
 
         .login-forgot {
-          color: #2864e8;
+          color: #079be8;
           font-size: 11px;
           font-weight: 800;
           text-decoration: none;
@@ -402,7 +406,7 @@ export default function Login() {
           height: 51px;
           border: none;
           border-radius: 11px;
-          background: linear-gradient(110deg, #347af6, #2056dc);
+          background: linear-gradient(110deg, #079be8, #087fc0);
           color: white;
           display: flex;
           align-items: center;
@@ -412,13 +416,13 @@ export default function Login() {
           font-size: 13px;
           font-weight: 800;
           cursor: pointer;
-          box-shadow: 0 8px 20px #2864e82c;
+          box-shadow: 0 8px 20px #079be82c;
           transition: .25s;
         }
 
         .login-submit:hover {
           transform: translateY(-3px);
-          box-shadow: 0 12px 25px #2864e844;
+          box-shadow: 0 12px 25px #079be844;
         }
 
         .login-divider {
@@ -486,7 +490,7 @@ export default function Login() {
         }
 
         .login-signup a {
-          color: #2864e8;
+          color: #079be8;
           font-weight: 800;
           text-decoration: none;
         }
@@ -599,10 +603,12 @@ export default function Login() {
       {/* HEADER */}
       <header className="login-header">
         <a href="/" className="login-brand">
-          <span className="login-brand-icon">
-            <ShieldCheck size={25} strokeWidth={3} />
-          </span>
-          QR Safety
+          <img
+            className="login-brand-icon"
+            src="/raksh-tag-shield-transparent.png"
+            alt="RakshTag"
+          />
+          <span className="login-brand-name">Raksh<span>Tag</span></span>
         </a>
 
         <div className="login-header-right">
@@ -642,8 +648,12 @@ export default function Login() {
 
             <div className="login-qr-card">
               <div className="login-qr-brand">
-                <ShieldCheck size={21} />
-                QR Safety
+                <img
+                  src="/raksh-tag-shield-transparent.png"
+                  alt=""
+                  style={{ width: 22, height: 22, objectFit: "contain" }}
+                />
+                <span>Raksh<span style={{ color: "#079be8" }}>Tag</span></span>
               </div>
 
               <div className="login-qr-pattern">
@@ -685,7 +695,7 @@ export default function Login() {
           <h2>Welcome Back!</h2>
 
           <p className="login-card-subtitle">
-            Enter your details to access your QR Safety account.
+            Enter your details to access your RakshTag account.
           </p>
 
           <form onSubmit={handleSubmit}>
@@ -777,16 +787,16 @@ export default function Login() {
       {/* FOOTER */}
       <footer className="login-footer">
         <a href="/" className="login-brand" style={{ fontSize: 15 }}>
-          <span
+          <img
             className="login-brand-icon"
+            src="/raksh-tag-shield-transparent.png"
+            alt="RakshTag"
             style={{ width: 31, height: 31 }}
-          >
-            <ShieldCheck size={18} />
-          </span>
-          QR Safety
+          />
+          <span className="login-brand-name">Raksh<span>Tag</span></span>
         </a>
 
-        <span>© {new Date().getFullYear()} QR Safety. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} RakshTag. All rights reserved.</span>
 
         <span>
           <a href="/privacy">Privacy Policy</a>

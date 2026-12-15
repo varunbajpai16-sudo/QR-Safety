@@ -55,11 +55,44 @@ const protectedItems = [
 
 function Brand() {
   return (
-    <a className="brand" href="#home" aria-label="QR Safety home">
-      <span className="brand-mark">
-        <ShieldCheck size={25} strokeWidth={3} />
+    <a
+      className="brand"
+      href="#home"
+      aria-label="RakshTag home"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "flex-start",
+        gap: "12px",
+        textDecoration: "none",
+        flexShrink: 0,
+        minWidth: "max-content",
+      }}
+    >
+      <img
+        src="/raksh-tag-shield-transparent.png"
+        alt="RakshTag shield logo"
+        style={{
+          display: "block",
+          width: "58px",
+          height: "58px",
+          objectFit: "contain",
+          flex: "0 0 58px",
+        }}
+      />
+      <span
+        style={{
+          display: "inline-block",
+          color: "#101a39",
+          fontSize: "clamp(25px, 2.2vw, 32px)",
+          lineHeight: 1,
+          fontWeight: 750,
+          letterSpacing: "-1.2px",
+          whiteSpace: "nowrap",
+        }}
+      >
+        Raksh<span style={{ color: "#079be8" }}>Tag</span>
       </span>
-      <span>QR Safety</span>
     </a>
   );
 }

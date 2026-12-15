@@ -1,6 +1,7 @@
 
 import React from "react";
 import { useNavigate } from "react-router-dom";
+
 import {
   ArrowRight,
   ShieldCheck,
@@ -34,7 +35,7 @@ const mainFeatures = [
     title: "Instant Scan Alerts",
     description:
       "Receive notifications whenever someone scans your QR code, so you know when someone is trying to help.",
-    color: "violet",
+    color: "blue",
     tag: "REAL-TIME",
   },
   {
@@ -42,7 +43,7 @@ const mainFeatures = [
     title: "Privacy First",
     description:
       "Keep your personal information protected. Share only the details needed to help someone contact you.",
-    color: "green",
+    color: "blue",
     tag: "SECURE",
   },
   {
@@ -50,7 +51,7 @@ const mainFeatures = [
     title: "Location Assistance",
     description:
       "When a finder chooses to share their location, you can receive useful location information to help recover your belongings.",
-    color: "orange",
+    color: "blue",
     tag: "SMART ASSISTANCE",
   },
 ];
@@ -69,7 +70,7 @@ const itemFeatures = [
     title: "Keys & Wallets",
     description:
       "Never let a misplaced keychain or wallet become a permanent loss. A quick scan helps connect the finder with you.",
-    tone: "violet",
+    tone: "blue",
     points: ["Compact QR tags", "No app required to scan", "Private contact details"],
   },
   {
@@ -77,7 +78,7 @@ const itemFeatures = [
     title: "Kids Safety Band",
     description:
       "Give children a wearable QR identity for crowded places, trips and public gatherings. Help responsible finders contact parents.",
-    tone: "cyan",
+    tone: "blue",
     points: ["Child emergency profile", "Parent contact options", "Easy-to-wear design"],
   },
 ];
@@ -138,11 +139,43 @@ const securityFeatures = [
 
 function Brand() {
   return (
-    <a className="brand" href="/" aria-label="QR Safety home">
-      <span className="brand-mark">
-        <ShieldCheck size={25} strokeWidth={3} />
+    <a
+      className="brand"
+      href="/"
+      aria-label="RakshTag home"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "12px",
+        textDecoration: "none",
+        flexShrink: 0,
+        minWidth: "max-content",
+      }}
+    >
+      <img
+        src="/raksh-tag-shield-transparent.png"
+        alt="RakshTag shield logo"
+        style={{
+          display: "block",
+          width: "58px",
+          height: "58px",
+          objectFit: "contain",
+          flex: "0 0 58px",
+        }}
+      />
+      <span
+        style={{
+          display: "inline-block",
+          color: "#101a39",
+          fontSize: "clamp(25px, 2.2vw, 32px)",
+          lineHeight: 1,
+          fontWeight: 750,
+          letterSpacing: "-1.2px",
+          whiteSpace: "nowrap",
+        }}
+      >
+        Raksh<span style={{ color: "#079be8" }}>Tag</span>
       </span>
-      <span>QR Safety</span>
     </a>
   );
 }
@@ -206,13 +239,13 @@ export default function Features() {
           </h1>
 
           <p>
-            From lost belongings to child safety, QR Safety brings
+            From lost belongings to child safety, RakshTag brings
             simple technology and meaningful connections together.
           </p>
 
           <div className="features-actions">
             <a href="/get-started" className="btn btn-primary btn-large">
-              Explore QR Safety <ArrowRight size={19} />
+              Explore RakshTag <ArrowRight size={19} />
             </a>
             <a href="/#how-it-works" className="btn btn-demo btn-large">
               <span className="features-play">▶</span>
@@ -378,7 +411,7 @@ export default function Features() {
 
           <p>
             Start protecting your belongings and creating safer connections
-            with QR Safety.
+            with RakshTag.
           </p>
 
           <a href="/get-started" className="btn btn-cta">
@@ -391,7 +424,7 @@ export default function Features() {
       <footer className="features-footer">
         <Brand />
 
-        <p>© 2026 QR Safety. Protect what matters.</p>
+        <p>© 2026 RakshTag. Protect what matters.</p>
 
         <div className="footer-links">
           <a href="/">Home</a>

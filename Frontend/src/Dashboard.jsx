@@ -144,6 +144,7 @@ const navItems = [
   { label: "My QR Codes", icon: QrCode },
   { label: "Family Safety", icon: Users },
   { label: "Scan Activity", icon: Activity },
+  { label: "Location Map", icon: MapPin },
   { label: "Order a Band", icon: ShoppingBag },
 ];
 
@@ -256,6 +257,7 @@ export default function Dashboard() {
     "My QR Codes": "My QR Codes",
     "Family Safety": "Family Safety",
     "Scan Activity": "Scan Activity",
+    "Location Map": "Child Scan Location Map",
     "Order a Band": "Shop Safety Bands",
     Settings: "Account Settings",
   };
@@ -385,13 +387,13 @@ export default function Dashboard() {
   return (
     <div className="qr-dashboard">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
         .qr-dashboard {
           min-height: 100vh;
-          background: #f5f7fc;
+          background: #f7faff;
           color: #101a39;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Manrope', sans-serif;
           display: flex;
           overflow: hidden;
         }
@@ -420,14 +422,27 @@ export default function Dashboard() {
           padding: 0 12px;
           margin-bottom: 42px;
           font-family: 'Manrope', sans-serif;
-          font-size: 21px;
+          font-size: 24px;
           font-weight: 800;
+          letter-spacing: -1px;
           color: #101a39;
           text-decoration: none;
         }
 
+        .dash-brand > span span {
+          color: #079be8;
+        }
+
+        .dash-brand-logo {
+          display: block;
+          width: 46px;
+          height: 46px;
+          object-fit: contain;
+          flex: 0 0 46px;
+        }
+
         .dash-brand span span {
-          color: #2864e8;
+          color: #079be8;
         }
 
         .brand-icon {
@@ -437,7 +452,7 @@ export default function Dashboard() {
           place-items: center;
           border-radius: 12px;
           color: #fff;
-          background: linear-gradient(135deg,#2864e8,#6194ff);
+          background: linear-gradient(135deg,#079be8,#32b7f5);
           box-shadow: 0 6px 14px rgba(40,100,232,.22);
         }
 
@@ -475,14 +490,14 @@ export default function Dashboard() {
         }
 
         .nav-link:hover {
-          background: #f3f6ff;
-          color: #2864e8;
+          background: #f0f9ff;
+          color: #079be8;
           transform: translateX(3px);
         }
 
         .nav-link.active {
-          background: #edf3ff;
-          color: #2864e8;
+          background: #eaf6ff;
+          color: #079be8;
           font-weight: 800;
         }
 
@@ -493,8 +508,8 @@ export default function Dashboard() {
         .nav-count {
           margin-left: auto;
           font-size: 10px;
-          color: #2864e8;
-          background: #dce8ff;
+          color: #079be8;
+          background: #d8f0ff;
           border-radius: 20px;
           padding: 3px 7px;
         }
@@ -507,8 +522,8 @@ export default function Dashboard() {
         .sidebar-help {
           padding: 17px;
           border-radius: 15px;
-          background: linear-gradient(145deg,#edf4ff,#f5f8ff);
-          border: 1px solid #e0eaff;
+          background: linear-gradient(145deg,#eaf6ff,#f7fbff);
+          border: 1px solid #d8f0ff;
           margin-bottom: 22px;
         }
 
@@ -517,14 +532,14 @@ export default function Dashboard() {
           height: 35px;
           border-radius: 11px;
           background: #fff;
-          color: #2864e8;
+          color: #079be8;
           display: grid;
           place-items: center;
           margin-bottom: 12px;
         }
 
         .sidebar-help h4 {
-          font-family: 'Manrope',sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 12px;
           margin: 0 0 5px;
         }
@@ -539,7 +554,7 @@ export default function Dashboard() {
         .help-link {
           border: none;
           background: none;
-          color: #2864e8;
+          color: #079be8;
           font-family: inherit;
           font-size: 11px;
           font-weight: 800;
@@ -561,8 +576,8 @@ export default function Dashboard() {
           border-radius: 12px;
           display: grid;
           place-items: center;
-          background: linear-gradient(135deg,#dceaff,#edf3ff);
-          color: #2864e8;
+          background: linear-gradient(135deg,#e3f5ff,#eaf6ff);
+          color: #079be8;
           font-size: 13px;
           font-weight: 800;
         }
@@ -601,7 +616,7 @@ export default function Dashboard() {
 
         .dash-topbar {
           height: 78px;
-          background: rgba(255,255,255,.92);
+          background: rgba(255,255,255,.94);
           backdrop-filter: blur(14px);
           border-bottom: 1px solid #e9edf5;
           padding: 0 36px;
@@ -681,9 +696,9 @@ export default function Dashboard() {
         }
 
         .icon-btn:hover {
-          color: #2864e8;
-          background: #f3f7ff;
-          border-color: #dce7ff;
+          color: #079be8;
+          background: #eef8ff;
+          border-color: #d8f0ff;
         }
 
         .notification-dot {
@@ -733,8 +748,8 @@ export default function Dashboard() {
           width: 36px;
           height: 36px;
           border-radius: 50%;
-          background: #e9f0ff;
-          color: #2864e8;
+          background: #e3f5ff;
+          color: #079be8;
           display: grid;
           place-items: center;
           font-size: 12px;
@@ -803,7 +818,7 @@ export default function Dashboard() {
           border: 0;
           border-radius: 10px;
           padding: 12px 17px;
-          background: linear-gradient(110deg,#2864e8,#5488f4);
+          background: linear-gradient(110deg,#079be8,#32b7f5);
           box-shadow: 0 6px 15px rgba(40,100,232,.19);
           color: white;
           font-family: inherit;
@@ -872,7 +887,7 @@ export default function Dashboard() {
           place-items: center;
         }
 
-        .stat-icon.blue { color: #2864e8; background: #edf3ff; }
+        .stat-icon.blue { color: #079be8; background: #eaf6ff; }
         .stat-icon.green { color: #159866; background: #eafaf2; }
         .stat-icon.purple { color: #8661d5; background: #f2edff; }
         .stat-icon.orange { color: #dc8a35; background: #fff5e8; }
@@ -897,7 +912,7 @@ export default function Dashboard() {
         }
 
         .stat-value {
-          font-family: 'Manrope',sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 28px;
           font-weight: 800;
           letter-spacing: -.8px;
@@ -933,7 +948,7 @@ export default function Dashboard() {
         }
 
         .panel-heading h3 {
-          font-family: 'Manrope',sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 14px;
           margin: 0 0 5px;
         }
@@ -950,7 +965,7 @@ export default function Dashboard() {
           gap: 4px;
           border: 0;
           background: none;
-          color: #2864e8;
+          color: #079be8;
           font-family: inherit;
           font-size: 11px;
           font-weight: 800;
@@ -1050,7 +1065,7 @@ export default function Dashboard() {
           border-radius: 11px;
         }
 
-        .item-icon.blue { color: #2864e8; background: #edf3ff; }
+        .item-icon.blue { color: #079be8; background: #eaf6ff; }
         .item-icon.purple { color: #8661d5; background: #f2edff; }
         .item-icon.orange { color: #dc8a35; background: #fff5e8; }
         .item-icon.green { color: #159866; background: #eafaf2; }
@@ -1118,8 +1133,8 @@ export default function Dashboard() {
         }
 
         .more-btn:hover {
-          color: #2864e8;
-          background: #edf3ff;
+          color: #079be8;
+          background: #eaf6ff;
         }
 
         .table-footer {
@@ -1170,8 +1185,8 @@ export default function Dashboard() {
           display: grid;
           place-items: center;
           border-radius: 11px;
-          background: #edf3ff;
-          color: #2864e8;
+          background: #eaf6ff;
+          color: #079be8;
         }
 
         .activity-icon.success {
@@ -1228,7 +1243,7 @@ export default function Dashboard() {
         }
 
         .family-card:hover {
-          border-color: #dce7ff;
+          border-color: #d8f0ff;
           transform: translateY(-2px);
         }
 
@@ -1244,8 +1259,8 @@ export default function Dashboard() {
         }
 
         .family-avatar.blue {
-          background: #edf3ff;
-          color: #2864e8;
+          background: #eaf6ff;
+          color: #079be8;
         }
 
         .family-meta {
@@ -1284,9 +1299,9 @@ export default function Dashboard() {
           justify-content: space-between;
           gap: 20px;
           padding: 21px 23px;
-          border: 1px solid #dce8ff;
+          border: 1px solid #d8f0ff;
           border-radius: 16px;
-          background: linear-gradient(110deg,#edf4ff,#f8faff);
+          background: linear-gradient(110deg,#eaf6ff,#f8faff);
           margin-top: 20px;
           overflow: hidden;
           position: relative;
@@ -1318,12 +1333,12 @@ export default function Dashboard() {
           place-items: center;
           border-radius: 14px;
           background: white;
-          color: #2864e8;
+          color: #079be8;
           box-shadow: 0 5px 15px rgba(40,100,232,.08);
         }
 
         .banner-left h3 {
-          font-family: 'Manrope',sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 13px;
           margin: 0 0 5px;
         }
@@ -1337,9 +1352,9 @@ export default function Dashboard() {
         .banner-action {
           position: relative;
           z-index: 1;
-          color: #2864e8;
+          color: #079be8;
           background: #fff;
-          border: 1px solid #dce7ff;
+          border: 1px solid #d8f0ff;
           border-radius: 9px;
           padding: 10px 13px;
           font-family: inherit;
@@ -1360,7 +1375,7 @@ export default function Dashboard() {
         }
 
         .simple-page-panel h3 {
-          font-family: 'Manrope',sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 15px;
           margin: 0 0 6px;
         }
@@ -1387,7 +1402,7 @@ export default function Dashboard() {
           align-items: center;
           justify-content: center;
           gap: 10px;
-          color: #2864e8;
+          color: #079be8;
           font-size: 11px;
           font-weight: 700;
           cursor: pointer;
@@ -1466,13 +1481,13 @@ export default function Dashboard() {
           display: grid;
           place-items: center;
           border-radius: 13px;
-          color: #2864e8;
-          background: #edf3ff;
+          color: #079be8;
+          background: #eaf6ff;
           margin-bottom: 13px;
         }
 
         .modal-top h2 {
-          font-family: 'Manrope',sans-serif;
+          font-family: 'Manrope', sans-serif;
           font-size: 20px;
           margin: 0 0 6px;
         }
@@ -1530,7 +1545,7 @@ export default function Dashboard() {
           display: flex;
           align-items: flex-start;
           gap: 8px;
-          background: #f3f7ff;
+          background: #eef8ff;
           padding: 11px;
           border-radius: 9px;
           color: #71809c;
@@ -1541,7 +1556,7 @@ export default function Dashboard() {
 
         .modal-note svg {
           flex-shrink: 0;
-          color: #2864e8;
+          color: #079be8;
           margin-top: 1px;
         }
 
@@ -1580,7 +1595,7 @@ export default function Dashboard() {
         }
 
         .item-modal-code > svg {
-          color: #2864e8;
+          color: #079be8;
         }
 
         .item-modal-code strong {
@@ -1613,7 +1628,7 @@ export default function Dashboard() {
         }
 
         .modal-option:hover {
-          color: #2864e8;
+          color: #079be8;
         }
 
         .modal-option.danger {
@@ -1882,10 +1897,28 @@ export default function Dashboard() {
        .product-meta { display:flex;gap:13px;padding:10px 0;border-top:1px solid #edf1f7;color:#687c9d;font-size:9px;font-weight:700; }.product-meta span { display:flex;align-items:center;gap:5px; }.product-meta svg {color:#268e9b;}
        .product-add-btn { width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border:0;border-radius:10px;background:linear-gradient(100deg,#2459c2,#087f9c);color:#fff;font-size:11px;font-weight:850;cursor:pointer;box-shadow:0 6px 13px rgba(30,83,175,.16); }.product-add-btn svg:last-child {margin-left:auto;}
        .shop-trust-strip { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;padding:17px;border:1px solid #e2eafa;border-radius:16px;background:linear-gradient(110deg,#f7faff,#f0fbfc); }.shop-trust-strip>div {display:flex;align-items:center;gap:10px;color:#2458a9;}.shop-trust-strip span {display:flex;flex-direction:column;gap:3px;}.shop-trust-strip b {font-size:10px;color:#23375e;}.shop-trust-strip small {font-size:9px;color:#7888a3;}
-       .cart-summary-panel {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:18px;padding:19px 21px;border:1px solid #cbdafa;border-radius:16px;background:#f5f8ff;}.cart-summary-panel h3 {margin:5px 0;color:#1b2d53;font-size:15px;}.cart-summary-panel p {margin:0;color:#7786a2;font-size:10px;}.cart-summary-total {display:flex;align-items:center;gap:17px;}.cart-summary-total>strong {font-size:21px;color:#1749a0;}.cart-summary-total .primary-btn {white-space:nowrap;}
+       .cart-summary-panel {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:18px;padding:19px 21px;border:1px solid #cbdafa;border-radius:16px;background:#f7fbff;}.cart-summary-panel h3 {margin:5px 0;color:#1b2d53;font-size:15px;}.cart-summary-panel p {margin:0;color:#7786a2;font-size:10px;}.cart-summary-total {display:flex;align-items:center;gap:17px;}.cart-summary-total>strong {font-size:21px;color:#1749a0;}.cart-summary-total .primary-btn {white-space:nowrap;}
        .order-lines {padding:12px 14px;margin:4px 0 17px;border:1px solid #e6ecf6;border-radius:13px;background:#f8faff;}.order-line {display:flex;align-items:center;gap:10px;padding:9px 0;color:#334666;font-size:12px;}.order-line span {flex:1;font-weight:700;}.order-line small {color:#8290a8;}.order-line strong {color:#1b4da5;}.order-line button {border:0;background:transparent;color:#9a5670;cursor:pointer;}.order-total {display:flex;justify-content:space-between;border-top:1px solid #e1e8f3;padding-top:12px;margin-top:5px;font-size:12px;font-weight:800;color:#24385e;}.order-total strong {font-size:17px;color:#164ba5;}.empty-cart {display:grid;justify-items:center;padding:25px;color:#6680a9;}.empty-cart strong {margin-top:10px;color:#263b62;}.empty-cart p {font-size:12px;}
        @media(max-width:900px){.shop-hero{grid-template-columns:1fr;padding:27px}.shop-hero-art{min-height:190px}.band-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
        @media(max-width:600px){.band-product-grid{grid-template-columns:1fr}.shop-section-heading{align-items:start}.shop-trust-strip{grid-template-columns:1fr}.cart-summary-panel,.cart-summary-total{align-items:stretch;flex-direction:column}.cart-summary-total{gap:10px}.shop-hero{padding:24px}.shop-hero-art{min-height:170px}}
+
+
+       .location-map-layout { display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:18px;margin-bottom:18px; }
+       .location-map-panel,.location-summary-panel,.location-history-panel { min-width:0; }
+       .map-live-label { display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:20px;background:#f1f6ff;color:#55719f;font-size:9px;font-weight:800;white-space:nowrap; }
+       .map-live-label i { width:7px;height:7px;border-radius:50%;background:#e7a23b; }
+       .map-empty-state { height:370px;position:relative;overflow:hidden;border:1px solid #dce8f7;border-radius:15px;background-color:#eaf2e8;background-image:linear-gradient(28deg,transparent 48%,rgba(255,255,255,.9) 49%,rgba(255,255,255,.9) 51%,transparent 52%),linear-gradient(112deg,transparent 47%,rgba(255,255,255,.85) 48%,rgba(255,255,255,.85) 50%,transparent 51%),linear-gradient(0deg,rgba(191,218,190,.24) 1px,transparent 1px),linear-gradient(90deg,rgba(191,218,190,.24) 1px,transparent 1px);background-size:100% 100%,100% 100%,42px 42px,42px 42px; }
+       .map-road { position:absolute;height:13px;border:3px solid rgba(255,255,255,.9);background:#d7dfe5;border-left:0;border-right:0;border-radius:20px;transform-origin:center; }.map-road-one { width:120%;left:-10%;top:34%;transform:rotate(-12deg); }.map-road-two { width:110%;left:-5%;top:70%;transform:rotate(18deg); }.map-road-three { width:90%;left:5%;top:52%;transform:rotate(72deg); }
+       .map-water { position:absolute;width:170px;height:520px;right:9%;top:-90px;border-radius:50%;background:rgba(169,211,232,.5);transform:rotate(27deg); }
+       .map-empty-pin { position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);display:grid;place-items:center;width:46px;height:46px;border:5px solid rgba(255,255,255,.85);border-radius:50% 50% 50% 5px;background:#4d7fd1;color:#fff;box-shadow:0 5px 15px rgba(36,76,139,.2);opacity:.5; }
+       .map-empty-message { position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);display:flex;align-items:center;flex-direction:column;gap:8px;width:min(340px,85%);padding:22px 20px;border:1px solid rgba(219,230,245,.95);border-radius:16px;background:rgba(255,255,255,.95);text-align:center;box-shadow:0 12px 30px rgba(41,67,103,.1); }
+       .map-empty-icon,.location-empty-icon { display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#eaf6ff;color:#3972c9; }
+       .map-empty-message strong { color:#263b60;font-size:13px; }.map-empty-message span { color:#71809a;font-size:10px;line-height:1.6; }
+       .map-attribution { position:absolute;right:10px;bottom:9px;color:#72829a;font-size:8px;background:rgba(255,255,255,.8);padding:4px 7px;border-radius:5px; }
+       .location-empty-row { display:flex;align-items:center;gap:12px;padding:17px 0 20px;border-bottom:1px solid #edf1f7; }.location-empty-row>div:last-child { display:flex;flex-direction:column;gap:5px; }.location-empty-row strong { color:#293d62;font-size:11px; }.location-empty-row span { color:#8190a8;font-size:9px;line-height:1.5; }
+       .location-privacy-note { display:flex;align-items:flex-start;gap:10px;margin-top:17px;padding:13px;border-radius:12px;background:#f1f7ff;color:#3970bd; }.location-privacy-note p {margin:0;color:#72829a;font-size:9px;line-height:1.7;}.location-privacy-note strong {color:#345a91;font-size:10px;}
+       .location-history-panel { margin-bottom:4px; }.location-history-empty {display:flex;align-items:center;gap:10px;padding:17px;border:1px dashed #d9e4f3;border-radius:12px;background:#f9fbff;color:#7b8ca8;font-size:10px;line-height:1.6;}.location-history-empty svg {flex:none;color:#5783c6;}
+       @media(max-width:850px){.location-map-layout{grid-template-columns:1fr}.map-empty-state{height:330px}}
 
        @media (prefers-reduced-motion: reduce) {
           .qr-dashboard *,
@@ -1898,58 +1931,60 @@ export default function Dashboard() {
         }
  
 
-       /* ===== SAFETRUST VISUAL REFRESH ===== */
+       /* ===== RAKSHTAG VISUAL REFRESH ===== */
        .qr-dashboard {
-         --ink: #101a35;
+         font-family: 'Manrope', sans-serif;
+         --ink: #101a39;
          --muted: #71809b;
-         --blue: #315cff;
-         --cyan: #16c6d5;
-         background: #eef2fb;
+         --blue: #079be8;
+         --cyan: #32b7f5;
+         background: #f7faff;
          color: var(--ink);
          background-image: radial-gradient(ellipse at 82% 0%, rgba(49,92,255,.10), transparent 34%), radial-gradient(ellipse at 15% 75%, rgba(22,198,213,.07), transparent 30%);
        }
+       /* Pale blue sidebar to match the RakshTag homepage */
        .dash-sidebar {
-         background: linear-gradient(180deg,#101a35 0%,#17264a 100%);
-         border-right: 0;
-         color: #fff;
-         box-shadow: 12px 0 35px rgba(15,27,54,.12);
+         background: #EAF6FF;
+         border-right: 1px solid #D8F0FF;
+         color: #101A39;
+         box-shadow: 4px 0 20px rgba(40,100,232,.04);
        }
-       .dash-brand { color:#fff; }
-       .dash-brand span span { color:#59e0e4; }
-       .brand-icon { background:linear-gradient(135deg,#315cff,#16c6d5); box-shadow:0 8px 24px rgba(49,92,255,.38); }
-       .nav-caption { color:#8292b5; }
-       .nav-link { color:#aab7d2; border:1px solid transparent; }
-       .nav-link:hover { background:rgba(255,255,255,.09); color:#fff; }
-       .nav-link.active { color:#fff; background:linear-gradient(100deg,rgba(49,92,255,.34),rgba(22,198,213,.13)); border-color:rgba(116,157,255,.25); box-shadow:inset 3px 0 #52dce4; }
-       .nav-count { color:#fff; background:#315cff; }
-       .sidebar-help { background:linear-gradient(145deg,rgba(49,92,255,.25),rgba(22,198,213,.12)); border:1px solid rgba(139,177,255,.22); }
-       .help-icon { background:#263e70; color:#66e4e8; }
-       .sidebar-help h4 { color:#fff; }
-       .sidebar-help p { color:#b5c3df; }
-       .help-link { color:#65e4e8; }
-       .sidebar-profile { border-color:rgba(255,255,255,.13); }
-       .profile-avatar { background:linear-gradient(135deg,#315cff,#16c6d5); color:#fff; }
-       .profile-meta strong { color:#fff; }
-       .profile-meta span,.sidebar-logout { color:#aab7d2; }
+       .dash-brand { color:#101A39; }
+       .dash-brand span span { color:#079BE8; }
+       .brand-icon { background:linear-gradient(135deg,#079BE8,#32B7F5); box-shadow:0 6px 14px rgba(40,100,232,.18); }
+       .nav-caption { color:#8A9DB8; }
+       .nav-link { color:#60738F; border:1px solid transparent; }
+       .nav-link:hover { background:#F0F9FF; color:#079BE8; }
+       .nav-link.active { color:#079BE8; background:#EAF6FF; border-color:#D8F0FF; box-shadow:inset 3px 0 #079BE8; }
+       .nav-count { color:#079BE8; background:#EAF6FF; }
+       .sidebar-help { background:#FFFFFF; border:1px solid #DFEAF8; }
+       .help-icon { background:#EAF6FF; color:#079BE8; }
+       .sidebar-help h4 { color:#101A39; }
+       .sidebar-help p { color:#71809B; }
+       .help-link { color:#079BE8; }
+       .sidebar-profile { border-color:#D8F0FF; }
+       .profile-avatar { background:linear-gradient(135deg,#EAF6FF,#EEF5FF); color:#079BE8; }
+       .profile-meta strong { color:#101A39; }
+       .profile-meta span,.sidebar-logout { color:#71809B; }
        .dash-topbar { background:rgba(255,255,255,.9); border-bottom:1px solid #dfe6f4; box-shadow:0 5px 22px rgba(22,38,75,.04); }
        .topbar-left h1 { color:#142142; }
        .topbar-left p { color:#7888a5; }
        .top-search { background:#f1f5ff; border-color:#dce5f7; }
        .icon-btn { border-color:#dfe6f4; color:#536586; box-shadow:0 3px 10px rgba(22,38,75,.04); }
-       .icon-btn:hover { color:#315cff; background:#edf2ff; }
-       .top-user-avatar { background:linear-gradient(135deg,#315cff,#16c6d5); color:#fff; }
+       .icon-btn:hover { color:#079be8; background:#f0f9ff; }
+       .top-user-avatar { background:linear-gradient(135deg,#079be8,#32b7f5); color:#fff; }
        .welcome-row h2 { color:#111d3b; font-size:27px; }
        .welcome-row p { color:#697b9b; }
-       .primary-btn { background:linear-gradient(110deg,#315cff 0%,#426fff 52%,#16bfcf 100%); box-shadow:0 9px 22px rgba(49,92,255,.27); border-radius:12px; }
+       .primary-btn { background:linear-gradient(110deg,#079be8 0%,#32b7f5 52%,#32b7f5 100%); box-shadow:0 9px 22px rgba(49,92,255,.27); border-radius:12px; }
        .primary-btn:hover { box-shadow:0 13px 28px rgba(49,92,255,.34); }
        .stat-card { border:1px solid #e0e7f5; border-radius:19px; padding:21px; box-shadow:0 8px 24px rgba(23,42,82,.045); }
-       .stat-card:nth-child(1) { background:linear-gradient(145deg,#fff 55%,#eaf0ff); }
-       .stat-card:nth-child(2) { background:linear-gradient(145deg,#fff 55%,#e4fbf4); }
+       .stat-card:nth-child(1) { background:linear-gradient(145deg,#fff 55%,#eaf6ff); }
+       .stat-card:nth-child(2) { background:linear-gradient(145deg,#fff 55%,#eaf8ff); }
        .stat-card:nth-child(3) { background:linear-gradient(145deg,#fff 55%,#f0eaff); }
        .stat-card:nth-child(4) { background:linear-gradient(145deg,#fff 55%,#fff0e3); }
        .stat-card:hover { box-shadow:0 16px 35px rgba(30,55,110,.11); border-color:#cbd8f3; }
        .stat-icon { width:43px; height:43px; border-radius:14px; }
-       .stat-icon.blue { color:#315cff; background:#dfe8ff; }
+       .stat-icon.blue { color:#079be8; background:#e3f5ff; }
        .stat-icon.green { color:#079b70; background:#d8f8eb; }
        .stat-icon.purple { color:#8052dc; background:#e9ddff; }
        .stat-icon.orange { color:#d97819; background:#ffead3; }
@@ -1960,28 +1995,28 @@ export default function Dashboard() {
        .dash-panel,.simple-page-panel { border:1px solid #dfe6f3; border-radius:19px; box-shadow:0 9px 28px rgba(23,42,82,.055); }
        .panel-heading h3,.simple-page-panel h3 { color:#172447; }
        .panel-heading p,.simple-page-panel > p { color:#7b8ba8; }
-       .view-all-btn { color:#315cff; }
-       .qr-table th { background:#f0f4ff; color:#687a9c; }
+       .view-all-btn { color:#079be8; }
+       .qr-table th { background:#f1f9ff; color:#687a9c; }
        .qr-table td { border-color:#edf1f8; }
-       .qr-table tbody tr:hover { background:#f5f8ff; }
-       .item-icon.blue { color:#315cff; background:#e0e9ff; }
+       .qr-table tbody tr:hover { background:#f7fbff; }
+       .item-icon.blue { color:#079be8; background:#e3f5ff; }
        .item-icon.purple { color:#8052dc; background:#eee5ff; }
        .item-icon.orange { color:#d97819; background:#ffead3; }
        .item-icon.green { color:#079b70; background:#d8f8eb; }
        .code-text { color:#607394; }
        .status-pill.active { color:#087f60; background:#d9f8eb; }
        .status-pill.inactive { color:#69758b; background:#e9edf4; }
-       .more-btn:hover { color:#315cff; background:#e7edff; }
-       .activity-icon { background:#e0e9ff; color:#315cff; }
+       .more-btn:hover { color:#079be8; background:#eaf6ff; }
+       .activity-icon { background:#e3f5ff; color:#079be8; }
        .activity-icon.success { background:#d9f8eb; color:#079b70; }
        .activity-info p { color:#7182a0; }
        .activity-status { color:#07845f; }
        .family-card { border-color:#e0e7f3; background:linear-gradient(145deg,#fff,#f8faff); border-radius:15px; }
        .family-avatar { background:#eee5ff; color:#8052dc; }
-       .family-avatar.blue { background:#e0e9ff; color:#315cff; }
+       .family-avatar.blue { background:#e3f5ff; color:#079be8; }
        .family-state { color:#07845f; }
-       .family-add-card { border-color:#aebff0; color:#315cff; background:#f2f6ff; }
-       .safety-banner { border:1px solid #c8d7ff; border-radius:19px; background:linear-gradient(110deg,#172b59 0%,#244b9c 58%,#087f9c 100%); box-shadow:0 12px 28px rgba(27,65,145,.16); }
+       .family-add-card { border-color:#aebff0; color:#079be8; background:#f5fbff; }
+       .safety-banner { border:1px solid #d8f0ff; border-radius:19px; background:linear-gradient(110deg,#172b59 0%,#244b9c 58%,#087f9c 100%); box-shadow:0 12px 28px rgba(27,65,145,.16); }
        .banner-icon { background:rgba(255,255,255,.15); color:#71edf0; box-shadow:none; }
        .banner-left h3 { color:#fff; }
        .banner-left p { color:#d1def8; }
@@ -1997,7 +2032,7 @@ export default function Dashboard() {
        .filter-select,.table-search { border-color:#dce4f3; background:#fff; }
        .table-footer { color:#7586a4; }
        @media (max-width:900px) {
-         .dash-sidebar { box-shadow:18px 0 45px rgba(7,18,44,.28); }
+         .dash-sidebar { box-shadow:8px 0 28px rgba(40,100,232,.12); }
        }
 
        /* Band shop */
@@ -2032,7 +2067,7 @@ export default function Dashboard() {
        .product-meta { display:flex;gap:13px;padding:10px 0;border-top:1px solid #edf1f7;color:#687c9d;font-size:9px;font-weight:700; }.product-meta span { display:flex;align-items:center;gap:5px; }.product-meta svg {color:#268e9b;}
        .product-add-btn { width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border:0;border-radius:10px;background:linear-gradient(100deg,#2459c2,#087f9c);color:#fff;font-size:11px;font-weight:850;cursor:pointer;box-shadow:0 6px 13px rgba(30,83,175,.16); }.product-add-btn svg:last-child {margin-left:auto;}
        .shop-trust-strip { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;padding:17px;border:1px solid #e2eafa;border-radius:16px;background:linear-gradient(110deg,#f7faff,#f0fbfc); }.shop-trust-strip>div {display:flex;align-items:center;gap:10px;color:#2458a9;}.shop-trust-strip span {display:flex;flex-direction:column;gap:3px;}.shop-trust-strip b {font-size:10px;color:#23375e;}.shop-trust-strip small {font-size:9px;color:#7888a3;}
-       .cart-summary-panel {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:18px;padding:19px 21px;border:1px solid #cbdafa;border-radius:16px;background:#f5f8ff;}.cart-summary-panel h3 {margin:5px 0;color:#1b2d53;font-size:15px;}.cart-summary-panel p {margin:0;color:#7786a2;font-size:10px;}.cart-summary-total {display:flex;align-items:center;gap:17px;}.cart-summary-total>strong {font-size:21px;color:#1749a0;}.cart-summary-total .primary-btn {white-space:nowrap;}
+       .cart-summary-panel {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:18px;padding:19px 21px;border:1px solid #cbdafa;border-radius:16px;background:#f7fbff;}.cart-summary-panel h3 {margin:5px 0;color:#1b2d53;font-size:15px;}.cart-summary-panel p {margin:0;color:#7786a2;font-size:10px;}.cart-summary-total {display:flex;align-items:center;gap:17px;}.cart-summary-total>strong {font-size:21px;color:#1749a0;}.cart-summary-total .primary-btn {white-space:nowrap;}
        .order-lines {padding:12px 14px;margin:4px 0 17px;border:1px solid #e6ecf6;border-radius:13px;background:#f8faff;}.order-line {display:flex;align-items:center;gap:10px;padding:9px 0;color:#334666;font-size:12px;}.order-line span {flex:1;font-weight:700;}.order-line small {color:#8290a8;}.order-line strong {color:#1b4da5;}.order-line button {border:0;background:transparent;color:#9a5670;cursor:pointer;}.order-total {display:flex;justify-content:space-between;border-top:1px solid #e1e8f3;padding-top:12px;margin-top:5px;font-size:12px;font-weight:800;color:#24385e;}.order-total strong {font-size:17px;color:#164ba5;}.empty-cart {display:grid;justify-items:center;padding:25px;color:#6680a9;}.empty-cart strong {margin-top:10px;color:#263b62;}.empty-cart p {font-size:12px;}
        @media(max-width:900px){.shop-hero{grid-template-columns:1fr;padding:27px}.shop-hero-art{min-height:190px}.band-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
        @media(max-width:600px){.band-product-grid{grid-template-columns:1fr}.shop-section-heading{align-items:start}.shop-trust-strip{grid-template-columns:1fr}.cart-summary-panel,.cart-summary-total{align-items:stretch;flex-direction:column}.cart-summary-total{gap:10px}.shop-hero{padding:24px}.shop-hero-art{min-height:170px}}
@@ -2045,11 +2080,13 @@ export default function Dashboard() {
 
       {/* Sidebar */}
       <aside className={`dash-sidebar ${showSidebar ? "open" : ""}`}>
-        <a href="/" className="dash-brand">
-          <div className="brand-icon">
-            <ShieldCheck size={23} />
-          </div>
-          <span>QR<span>Safety</span></span>
+        <a href="/" className="dash-brand" aria-label="RakshTag home">
+          <img
+            className="dash-brand-logo"
+            src="/raksh-tag-shield-transparent.png"
+            alt="RakshTag shield logo"
+          />
+          <span>Raksh<span>Tag</span></span>
         </a>
 
         <div className="nav-caption">MAIN MENU</div>
@@ -2105,7 +2142,7 @@ export default function Dashboard() {
           </div>
           <h4>Need some help?</h4>
           <p>
-            Learn how QR Safety keeps your belongings and family connected.
+            Learn how RakshTag keeps your belongings and family connected.
           </p>
           <button
             className="help-link"
@@ -2194,7 +2231,7 @@ export default function Dashboard() {
                 <div>
                   <h2>Welcome back! 👋</h2>
                   <p>
-                    Here's what's happening with your QR Safety account.
+                    Here's what's happening with your RakshTag account.
                   </p>
                 </div>
 
@@ -2487,6 +2524,55 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
+            </>
+          )}
+
+          {activePage === "Location Map" && (
+            <>
+              <section className="welcome-row">
+                <div>
+                  <h2>Child scan locations</h2>
+                  <p>See where a QR code was scanned when the finder chooses to share their location.</p>
+                </div>
+                <span className="status-pill active"><MapPin size={13} /> Location sharing</span>
+              </section>
+
+              <div className="location-map-layout">
+                <div className="dash-panel location-map-panel">
+                  <div className="panel-heading">
+                    <div>
+                      <h3>Scan location map</h3>
+                      <p>Map pins will appear here after a scan location is received.</p>
+                    </div>
+                    <span className="map-live-label"><i /> Waiting for scan</span>
+                  </div>
+                  <div className="map-empty-state">
+                    <div className="map-road map-road-one" />
+                    <div className="map-road map-road-two" />
+                    <div className="map-road map-road-three" />
+                    <div className="map-water" />
+                    <div className="map-empty-pin"><MapPin size={25} /></div>
+                    <div className="map-empty-message">
+                      <div className="map-empty-icon"><MapPin size={22} /></div>
+                      <strong>No shared scan location yet</strong>
+                      <span>When someone scans the child's QR code and allows location access, the scan point will show on this map.</span>
+                    </div>
+                    <span className="map-attribution">Map preview · Location data not connected</span>
+                  </div>
+                </div>
+
+                <div className="dash-panel location-summary-panel">
+                  <div className="panel-heading"><div><h3>Latest location</h3><p>Most recent QR scan with location sharing.</p></div></div>
+                  <div className="location-empty-row"><div className="location-empty-icon"><Clock size={19} /></div><div><strong>Waiting for first location</strong><span>No GPS coordinates have been received.</span></div></div>
+                  <div className="location-privacy-note"><ShieldCheck size={18} /><p><strong>Privacy first</strong><br />The person scanning the QR code must grant location permission. A scan does not provide continuous GPS tracking.</p></div>
+                </div>
+              </div>
+
+              <div className="dash-panel location-history-panel">
+                <div className="panel-heading"><div><h3>Location history</h3><p>Each scan will be listed with its shared location and timestamp.</p></div></div>
+                <div className="location-history-empty"><MapPin size={18} /><span>Scan locations will appear here after your QR scan page and backend are connected.</span></div>
+              </div>
+              <div className="modal-note" style={{ marginTop: 18 }}><AlertCircle size={15} /> This is the dashboard map interface. To display real scan pins, the public QR landing page must request geolocation permission and securely send the coordinates, QR ID, and scan time to your backend.</div>
             </>
           )}
 

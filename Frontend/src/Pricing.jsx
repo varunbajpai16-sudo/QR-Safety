@@ -28,7 +28,7 @@ const plans = [
     subtitle: "Start protecting what matters.",
     monthly: 0,
     yearly: 0,
-    description: "Perfect for trying QR Safety.",
+    description: "Perfect for trying RakshTag.",
     color: "basic",
     features: [
       "Up to 2 QR codes",
@@ -132,13 +132,13 @@ export default function Pricing() {
   return (
     <main className="pricing-page">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
         .pricing-page {
-          --primary: #2864e8;
+          --primary: #079be8;
           --dark: #101a39;
           --muted: #71809c;
-          font-family: 'DM Sans', sans-serif;
+          font-family: 'Inter', sans-serif;
           background: #f7faff;
           color: var(--dark);
           min-height: 100vh;
@@ -164,7 +164,7 @@ export default function Pricing() {
           display: flex;
           align-items: center;
           gap: 10px;
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: 21px;
           font-weight: 800;
           color: var(--dark);
@@ -177,9 +177,9 @@ export default function Pricing() {
           display: grid;
           place-items: center;
           border-radius: 13px;
-          background: linear-gradient(135deg, #367af8, #174bd0);
+          background: linear-gradient(135deg, #079be8, #087fc0);
           color: white;
-          box-shadow: 0 7px 18px #2864e83b;
+          box-shadow: 0 7px 18px #079be83b;
         }
 
         .price-nav {
@@ -217,13 +217,13 @@ export default function Pricing() {
 
         .price-btn-primary {
           color: white;
-          background: linear-gradient(110deg, #347af6, #2056dc);
-          box-shadow: 0 7px 18px #2864e82b;
+          background: linear-gradient(110deg, #079be8, #087fc0);
+          box-shadow: 0 7px 18px #079be82b;
         }
 
         .price-btn-primary:hover {
           transform: translateY(-3px);
-          box-shadow: 0 12px 25px #2864e844;
+          box-shadow: 0 12px 25px #079be844;
         }
 
         .price-hero {
@@ -237,15 +237,15 @@ export default function Pricing() {
           gap: 9px;
           padding: 9px 14px;
           border-radius: 30px;
-          background: #eaf1ff;
-          color: #2864e8;
+          background: #e8f6ff;
+          color: #079be8;
           font-size: 11px;
           font-weight: 800;
           letter-spacing: 1.1px;
         }
 
         .price-hero h1 {
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: clamp(38px, 5vw, 57px);
           line-height: 1.15;
           letter-spacing: -2.5px;
@@ -253,7 +253,7 @@ export default function Pricing() {
           font-weight: 800;
         }
 
-        .price-hero h1 span { color: #2864e8; }
+        .price-hero h1 span { color: #079be8; }
 
         .price-hero > p {
           max-width: 590px;
@@ -284,7 +284,7 @@ export default function Pricing() {
         .price-toggle {
           width: 54px;
           height: 29px;
-          background: #2864e8;
+          background: #079be8;
           border-radius: 30px;
           padding: 4px;
           cursor: pointer;
@@ -338,8 +338,8 @@ export default function Pricing() {
         }
 
         .price-card.popular {
-          border: 2px solid #2864e8;
-          box-shadow: 0 18px 50px #2864e81a;
+          border: 2px solid #079be8;
+          box-shadow: 0 18px 50px #079be81a;
         }
 
         .price-popular-tag {
@@ -348,14 +348,14 @@ export default function Pricing() {
           left: 50%;
           transform: translateX(-50%);
           white-space: nowrap;
-          background: linear-gradient(110deg, #347af6, #2056dc);
+          background: linear-gradient(110deg, #079be8, #087fc0);
           color: white;
           padding: 8px 17px;
           border-radius: 30px;
           font-size: 10px;
           font-weight: 800;
           letter-spacing: .6px;
-          box-shadow: 0 5px 15px #2864e844;
+          box-shadow: 0 5px 15px #079be844;
         }
 
         .price-plan-icon {
@@ -364,22 +364,22 @@ export default function Pricing() {
           display: grid;
           place-items: center;
           border-radius: 15px;
-          background: #edf3ff;
-          color: #2864e8;
+          background: #e8f6ff;
+          color: #079be8;
           margin-bottom: 22px;
         }
 
         .price-card.popular .price-plan-icon {
-          background: #eaf1ff;
+          background: #e8f6ff;
         }
 
         .price-card.premium .price-plan-icon {
-          background: #f3edff;
-          color: #8054e8;
+          background: #e8f6ff;
+          color: #087fc0;
         }
 
         .price-card h3 {
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: 21px;
           font-weight: 800;
           margin: 0 0 7px;
@@ -400,7 +400,7 @@ export default function Pricing() {
         }
 
         .price-amount strong {
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: 42px;
           letter-spacing: -2px;
           font-weight: 800;
@@ -464,14 +464,14 @@ export default function Pricing() {
         }
 
         .price-btn-outline {
-          border: 1px solid #dce5f3;
+          border: 1px solid #d8e9f5;
           background: white;
-          color: #2864e8;
+          color: #079be8;
         }
 
         .price-btn-outline:hover {
-          background: #edf3ff;
-          border-color: #2864e8;
+          background: #e8f6ff;
+          border-color: #079be8;
         }
 
         .price-assurance {
@@ -505,7 +505,7 @@ export default function Pricing() {
         }
 
         .price-heading h2 {
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: clamp(29px, 4vw, 41px);
           letter-spacing: -1.5px;
           line-height: 1.2;
@@ -544,14 +544,14 @@ export default function Pricing() {
           display: grid;
           place-items: center;
           border-radius: 16px;
-          background: #edf3ff;
-          color: #2864e8;
+          background: #e8f6ff;
+          color: #079be8;
           margin-bottom: 20px;
         }
 
         .price-use-card:nth-child(2) .price-use-icon {
-          background: #f2edff;
-          color: #8054e8;
+          background: #e8f6ff;
+          color: #087fc0;
         }
 
         .price-use-card:nth-child(3) .price-use-icon {
@@ -560,7 +560,7 @@ export default function Pricing() {
         }
 
         .price-use-card h3 {
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: 17px;
           font-weight: 800;
           margin: 0 0 10px;
@@ -590,8 +590,8 @@ export default function Pricing() {
         }
 
         .price-faq.open {
-          border-color: #c9d9fa;
-          box-shadow: 0 8px 25px #2864e80b;
+          border-color: #b9e3f8;
+          box-shadow: 0 8px 25px #079be80b;
         }
 
         .price-faq-question {
@@ -612,7 +612,7 @@ export default function Pricing() {
         }
 
         .price-faq-question svg {
-          color: #2864e8;
+          color: #079be8;
           flex-shrink: 0;
           transition: .25s;
         }
@@ -633,7 +633,7 @@ export default function Pricing() {
         }
 
         .price-cta-inner {
-          background: linear-gradient(120deg, #173d94, #2864e8);
+          background: linear-gradient(120deg, #101a39, #079be8);
           border-radius: 25px;
           padding: 55px 35px;
           text-align: center;
@@ -663,7 +663,7 @@ export default function Pricing() {
         }
 
         .price-cta-inner h2 {
-          font-family: Manrope, sans-serif;
+          font-family: 'Inter', sans-serif;
           font-size: clamp(29px, 4vw, 40px);
           letter-spacing: -1.3px;
           margin: 18px 0 12px;
@@ -682,7 +682,7 @@ export default function Pricing() {
 
         .price-cta-inner .price-btn {
           background: white;
-          color: #2864e8;
+          color: #079be8;
           position: relative;
           z-index: 1;
         }
@@ -734,6 +734,80 @@ export default function Pricing() {
             text-align: center;
           }
         }
+
+
+        /* RakshTag homepage brand alignment */
+        .pricing-page {
+          --primary: #079be8;
+          --dark: #101a39;
+          --muted: #71809c;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          background: #f7faff;
+        }
+        .price-brand {
+          gap: 9px;
+          font-family: 'Inter', sans-serif;
+          font-size: 21px;
+          font-weight: 800;
+          letter-spacing: -0.7px;
+        }
+        .price-brand-logo {
+          display: block;
+          width: 48px;
+          height: 48px;
+          object-fit: contain;
+          flex-shrink: 0;
+        }
+        .price-brand-name { display: inline-flex; }
+        .price-brand-name span:first-child { color: #101a39; }
+        .price-brand-name span:last-child { color: #079be8; }
+        .price-brand .footer-logo { width: 36px; height: 36px; }
+        .price-btn-primary {
+          background: linear-gradient(110deg, #079be8, #087fc0);
+          box-shadow: 0 7px 18px #079be82b;
+        }
+        .price-btn-primary:hover { box-shadow: 0 12px 25px #079be844; }
+        .price-hero h1 span, .price-nav a:hover,
+        .price-nav a.active { color: #079be8; }
+        .price-toggle { background: #079be8; }
+        .price-card.popular {
+          border-color: #079be8;
+          box-shadow: 0 18px 50px #079be81a;
+        }
+        .price-popular-tag {
+          background: linear-gradient(110deg, #079be8, #087fc0);
+          box-shadow: 0 5px 15px #079be844;
+        }
+        .price-plan-icon, .price-card.popular .price-plan-icon,
+        .price-use-icon, .price-card.premium .price-plan-icon,
+        .price-use-card:nth-child(2) .price-use-icon,
+        .price-use-card:nth-child(3) .price-use-icon {
+          background: #e8f6ff;
+          color: #079be8;
+        }
+        .price-btn-outline { color: #087fc0; }
+        .price-btn-outline:hover {
+          background: #e8f6ff;
+          border-color: #079be8;
+        }
+        .price-faq.open {
+          border-color: #b9e3f8;
+          box-shadow: 0 8px 25px #079be80b;
+        }
+        .price-faq-question svg { color: #079be8; }
+        .price-cta-inner {
+          background: linear-gradient(120deg, #101a39, #087fc0 65%, #079be8);
+        }
+        .price-cta-inner .price-btn { color: #087fc0; }
+        .price-eyebrow {
+          background: #e8f6ff;
+          color: #087fc0;
+        }
+        @media (max-width: 650px) {
+          .price-brand-logo { width: 42px; height: 42px; }
+          .price-brand { font-size: 19px; }
+        }
+
       `}</style>
 
       <div className="price-shell">
@@ -741,10 +815,14 @@ export default function Pricing() {
         {/* NAVBAR */}
         <header className="price-header">
           <a href="/" className="price-brand">
-            <span className="price-brand-icon">
-              <ShieldCheck size={25} strokeWidth={3} />
+            <img
+              src="/raksh-tag-shield-transparent.png"
+              alt=""
+              className="price-brand-logo"
+            />
+            <span className="price-brand-name">
+              <span>Raksh</span><span>Tag</span>
             </span>
-            QR Safety
           </a>
 
           <nav className="price-nav">
@@ -896,7 +974,7 @@ export default function Pricing() {
             <h2>Protect more than just your belongings.</h2>
             <p>
               From everyday essentials to the people you love,
-              QR Safety makes reconnecting easier.
+              RakshTag makes reconnecting easier.
             </p>
           </div>
 
@@ -946,7 +1024,7 @@ export default function Pricing() {
             </span>
             <h2>Frequently asked questions.</h2>
             <p>
-              Everything you need to know about QR Safety plans and subscriptions.
+              Everything you need to know about RakshTag plans and subscriptions.
             </p>
           </div>
 
@@ -1007,16 +1085,17 @@ export default function Pricing() {
       {/* FOOTER */}
       <footer className="price-shell price-footer">
         <a href="/" className="price-brand" style={{ fontSize: 16 }}>
-          <span
-            className="price-brand-icon"
-            style={{ width: 33, height: 33 }}
-          >
-            <ShieldCheck size={19} />
+          <img
+            src="/raksh-tag-shield-transparent.png"
+            alt=""
+            className="price-brand-logo footer-logo"
+          />
+          <span className="price-brand-name">
+            <span>Raksh</span><span>Tag</span>
           </span>
-          QR Safety
         </a>
 
-        <span>© {new Date().getFullYear()} QR Safety. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} RakshTag. All rights reserved.</span>
         <span>Made for a safer, more connected world.</span>
       </footer>
     </main>
