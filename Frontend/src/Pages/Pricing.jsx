@@ -944,7 +944,7 @@ export default function Pricing() {
               </div>
 
               <a
-                href="/signup"
+                href="/get-started"
                 className={`price-btn ${
                   plan.popular
                     ? "price-btn-primary"

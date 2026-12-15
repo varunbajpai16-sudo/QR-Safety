@@ -1,12 +1,13 @@
-import react from 'react'
+import react from "react";
 import { Routes, Route } from "react-router-dom";
-import HomePage from "./homepage.jsx"
-import Features from "./Features.jsx"
-import HowItWorks from "./About.jsx"
-import Pricing from "./Pricing.jsx"
-import Login from "./login.jsx"
-import QRScanPage from "./scanner.jsx"
-import Dashboard from "./Dashboard.jsx"
+import HomePage from "./Pages/homepage.jsx";
+import Features from "./Pages/Features.jsx";
+import HowItWorks from "./Pages/About.jsx";
+import Pricing from "./Pages/Pricing.jsx";
+import Login from "./Pages/login.jsx";
+import QRScanPage from "./Pages/scanner.jsx";
+import Dashboard from "./Pages/Dashboard.jsx";
+
 function App() {
   return (
     <Routes>
@@ -18,7 +19,7 @@ function App() {
       <Route path="/scan" element={<QRScanPage />} />
       <Route path="/dashboard" element={<Dashboard />} />
     </Routes>
-  )
+  );
 }
 
-export default App
+export default App;

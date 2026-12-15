@@ -611,10 +611,7 @@ export default function Login() {
           <span className="login-brand-name">Raksh<span>Tag</span></span>
         </a>
 
-        <div className="login-header-right">
-          New here?
-          <a href="/signup">Create an account</a>
-        </div>
+       
       </header>
 
       {/* MAIN */}

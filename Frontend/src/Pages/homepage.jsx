@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import RakshTagLoader from "./Loading.jsx";
 import {
   ArrowRight,
   ShieldCheck,
@@ -98,7 +99,34 @@ function Brand() {
 }
 
 export default function HomePage() {
+  const[loader,setLoader]=useState(true);
   const navigate = useNavigate();
+  const [showDemo, setShowDemo] = useState(false);
+
+  useEffect(() => {
+    if (!showDemo) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setShowDemo(false);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [showDemo]);
+  
+  if(loader && !localStorage.getItem("loaderShown")) {
+    setTimeout(()=>{
+      localStorage.setItem("loaderShown", "true");
+      setLoader(false);
+    }, 3000)
+    return <RakshTagLoader />
+  }
+  
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7faff] text-[#101a39]">
       <div className="site-shell">
@@ -145,15 +173,21 @@ export default function HomePage() {
             </p>
 
             <div className="hero-actions">
-              <a className="btn btn-primary btn-large" href="#get-started">
+              <a className="btn btn-primary btn-large" href="#get-started" onClick={(e) => { e.preventDefault(); navigate('/get-started'); }}>
                 Generate Your QR <ArrowRight size={19} />
               </a>
-              <a className="btn btn-demo btn-large" href="#how-it-works">
+              <button
+                className="btn btn-demo btn-large"
+                type="button"
+                onClick={(e) => { e.preventDefault(); setShowDemo(true); }}
+                aria-haspopup="dialog"
+                aria-label="Play RakshTag app demo"
+              >
                 <span className="play-icon">
                   <Play size={12} fill="currentColor" />
                 </span>
                 Watch Demo
-              </a>
+              </button>
             </div>
 
             <div className="benefit-row" id="features">
@@ -268,6 +302,171 @@ export default function HomePage() {
           </div>
         </section>
       </div>
+
+      {showDemo && (
+        <div
+          className="raksh-demo-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowDemo(false);
+          }}
+        >
+          <section
+            className="raksh-demo-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="RakshTag app video demonstration"
+          >
+            <div className="raksh-demo-heading">
+              <div>
+                <span className="raksh-demo-kicker">RAKSHTAG IN ACTION</span>
+                <h2>See how one scan can help.</h2>
+              </div>
+              <button
+                className="raksh-demo-close"
+                type="button"
+                onClick={() => setShowDemo(false)}
+                aria-label="Close video"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="raksh-demo-video-wrap">
+              <video
+                className="raksh-demo-video"
+                src="/raksh-tag-demo.mp4"
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+              >
+                Your browser does not support HTML video.
+              </video>
+            </div>
+            <p className="raksh-demo-caption">
+              RakshTag — helping families and belongings reconnect, one scan at a time.
+            </p>
+          </section>
+        </div>
+      )}
+
+      <style>{`
+        .raksh-demo-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 9999;
+          display: grid;
+          place-items: center;
+          padding: 24px;
+          background: rgba(8, 17, 39, .58);
+          -webkit-backdrop-filter: blur(13px);
+          backdrop-filter: blur(13px);
+          animation: rakshDemoFade .22s ease both;
+        }
+
+        .raksh-demo-modal {
+          width: min(900px, 100%);
+          max-height: min(90vh, 760px);
+          overflow: auto;
+          padding: clamp(16px, 3vw, 26px);
+          border: 1px solid rgba(255,255,255,.72);
+          border-radius: 24px;
+          background: #fff;
+          box-shadow: 0 28px 90px rgba(0,0,0,.32);
+          animation: rakshDemoPop .28s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .raksh-demo-heading {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 18px;
+          margin-bottom: 18px;
+        }
+
+        .raksh-demo-kicker {
+          color: #079be8;
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: 1.7px;
+        }
+
+        .raksh-demo-heading h2 {
+          margin: 6px 0 0;
+          color: #101a39;
+          font-size: clamp(19px, 3vw, 26px);
+          line-height: 1.2;
+          font-weight: 800;
+        }
+
+        .raksh-demo-close {
+          display: grid;
+          place-items: center;
+          flex: 0 0 38px;
+          width: 38px;
+          height: 38px;
+          border: 0;
+          border-radius: 50%;
+          background: #eef6fc;
+          color: #101a39;
+          font: 400 28px/1 Arial, sans-serif;
+          cursor: pointer;
+          transition: .2s ease;
+        }
+
+        .raksh-demo-close:hover {
+          color: #fff;
+          background: #079be8;
+          transform: rotate(90deg);
+        }
+
+        .raksh-demo-video-wrap {
+          overflow: hidden;
+          border-radius: 16px;
+          background: #071126;
+          box-shadow: 0 12px 35px rgba(16,26,57,.18);
+        }
+
+        .raksh-demo-video {
+          display: block;
+          width: 100%;
+          max-height: 66vh;
+          aspect-ratio: 16 / 9;
+          object-fit: contain;
+          background: #071126;
+        }
+
+        .raksh-demo-caption {
+          margin: 14px 2px 0;
+          color: #71809c;
+          font-size: 12px;
+          line-height: 1.6;
+          text-align: center;
+        }
+
+        @keyframes rakshDemoFade {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        @keyframes rakshDemoPop {
+          from { opacity: 0; transform: translateY(18px) scale(.97); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (max-width: 600px) {
+          .raksh-demo-backdrop { padding: 13px; }
+          .raksh-demo-modal { padding: 15px; border-radius: 18px; }
+          .raksh-demo-video-wrap { border-radius: 11px; }
+          .raksh-demo-video { max-height: 58vh; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .raksh-demo-backdrop,
+          .raksh-demo-modal { animation: none; }
+        }
+      `}</style>
     </main>
   );
 }

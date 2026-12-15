@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Phone, MessageCircle, ShieldAlert, ShieldCheck, Heart, MapPin, ArrowUpRight, LockKeyhole, Send, UserRound, CheckCircle2, Sparkles, Navigation, RefreshCw, LocateFixed } from "lucide-react";
 
 function Brand() {
-  return <a className="brand" href="#home" aria-label="RakshTag home"><img src="/raksh-tag-shield-transparent.png" alt="RakshTag shield logo" /><span>Raksh<span className="brand-blue">Tag</span></span></a>;
+  return <a className="brand" href="/" aria-label="RakshTag home"><img src="/raksh-tag-shield-transparent.png" alt="RakshTag shield logo" /><span>Raksh<span className="brand-blue">Tag</span></span></a>;
 }
 
 const QRScanPage = () => {

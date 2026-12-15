@@ -838,3 +838,193 @@ h1,h2,h3,p { margin-top:0; }
 
 
 
+
+
+.raksh-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      #e6f5ff 0%,
+      #f5f9ff 42%,
+      #ffffff 100%
+    );
+}
+
+.loader-glow {
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: rgba(7, 155, 232, 0.10);
+  filter: blur(85px);
+  animation: glowPulse 3s ease-in-out infinite;
+}
+
+.loader-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: contentAppear 1s ease both;
+}
+
+.loader-shield {
+  position: relative;
+  width: 145px;
+  height: 145px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 25px;
+}
+
+.loader-shield img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(
+    0 10px 22px rgba(7, 155, 232, .22)
+  );
+  animation: shieldFloat 2.5s ease-in-out infinite;
+}
+
+.loader-ring {
+  position: absolute;
+  border: 1px solid rgba(7, 155, 232, .3);
+  border-radius: 50%;
+}
+
+.ring-one {
+  inset: 5px;
+  animation: ringPulse 2s ease-out infinite;
+}
+
+.ring-two {
+  inset: 20px;
+  animation: ringPulse 2s ease-out infinite .7s;
+}
+
+.loader-brand {
+  font-size: 43px;
+  font-weight: 850;
+  letter-spacing: -2px;
+  color: #101a39;
+  margin: 0;
+}
+
+.loader-brand span {
+  color: #079be8;
+}
+
+.loader-subtitle {
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 800;
+  color: #6c809a;
+  margin-top: 10px;
+}
+
+.loader-line {
+  width: 190px;
+  height: 3px;
+  margin-top: 38px;
+  background: #dceaf7;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.loader-progress {
+  width: 40%;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(
+    90deg,
+    #079be8,
+    #55c8ff,
+    #079be8
+  );
+  animation: loadingMove 1.4s ease-in-out infinite;
+}
+
+.loader-message {
+  margin-top: 17px;
+  font-size: 12px;
+  color: #647995;
+  letter-spacing: .3px;
+}
+
+.loader-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 65px;
+  color: #9aabc0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.loader-footer span {
+  width: 22px;
+  height: 1px;
+  background: #b9d8ed;
+}
+
+@keyframes loadingMove {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(360%); }
+}
+
+@keyframes ringPulse {
+  0% {
+    transform: scale(.8);
+    opacity: .8;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes shieldFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { opacity: .5; transform: scale(.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes contentAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .loader-brand { font-size: 36px; }
+  .loader-shield { width: 125px; height: 125px; }
+  .loader-footer { margin-top: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raksh-loader *,
+  .raksh-loader *::before {
+    animation: none !important;
+  }
+}
