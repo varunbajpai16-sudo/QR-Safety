@@ -1,43 +1,39 @@
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
-import { useGoogleLogin } from "@react-oauth/google";
+import { GoogleLogin } from "@react-oauth/google";
+import axios from "axios";
 import {
   ShieldCheck,
-  ArrowRight,
-  Mail,
-  LockKeyhole,
-  Eye,
-  EyeOff,
-  QrCode,
   HeartHandshake,
-  Shield,
   CheckCircle2,
   Sparkles,
-  ScanLine,
   Fingerprint,
 } from "lucide-react";
 
 export default function Login() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const navigate = useNavigate();
-  const googlelogin = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        localStorage.setItem("google_token", tokenResponse.access_token);
-        console.log("Google login successful:", tokenResponse);
-        navigate("/dashboard");
-      } catch (err) {
-        console.error("Login failed:", err);
-      }
-    },
-    onError: (err) => {
-      console.error("Google Login Error:", err);
-      setError("Google authentication failed. Please try again.");
-    },
-  });
+  const handleGoogleSuccess = async (response) => {
+    try {
+      const result = await axios.post(
+        "http://localhost:5000/api/auth/google",
+        {
+          credential: response.credential,
+        },
+        {
+          withCredentials: true,
+        },
+      );
+
+      console.log("✅ RakshTag Login Successful:", result.data);
+
+      navigate("/dashboard");
+    } catch (error) {
+      console.error(
+        "❌ Authentication Failed:",
+        error.response?.data?.message || error.message,
+      );
+    }
+  };
 
   return (
     <main className="login-page">
@@ -477,6 +473,60 @@ export default function Login() {
           border-color: #b9cbea;
         }
 
+        .login-card-eyebrow {
+          display: inline-block;
+          color: #079be8;
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: 1.4px;
+          margin-bottom: 10px;
+        }
+
+        .login-google-primary {
+          height: 56px;
+          border: 1px solid #dce5f1;
+          border-radius: 13px;
+          color: #24324b;
+          font-size: 13px;
+          font-weight: 800;
+          box-shadow: 0 8px 22px #304b790c;
+          position: relative;
+        }
+
+        .login-google-primary:hover {
+          background: #f8fbff;
+          border-color: #079be8;
+          box-shadow: 0 12px 26px #079be81c;
+          transform: translateY(-2px);
+        }
+
+        .login-google-arrow {
+          position: absolute;
+          right: 18px;
+          font-size: 20px;
+          color: #079be8;
+          transition: transform .2s ease;
+        }
+
+        .login-google-primary:hover .login-google-arrow {
+          transform: translateX(3px);
+        }
+
+        .login-google-note {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          margin-top: 19px;
+          color: #71809c;
+          font-size: 11px;
+          font-weight: 600;
+        }
+
+        .login-google-note svg {
+          color: #16a36b;
+        }
+
         .login-google-icon {
           font-family: Arial, sans-serif;
           font-weight: 800;
@@ -699,87 +749,29 @@ export default function Login() {
             <Fingerprint size={29} />
           </div>
 
-          <h2>Welcome Back!</h2>
+          <span className="login-card-eyebrow">SECURE ACCESS</span>
+          <h2>Welcome to RakshTag</h2>
 
           <p className="login-card-subtitle">
-            Enter your details to access your RakshTag account.
+            Sign in with your Google account to manage your QR profiles, protect
+            your belongings, and keep your loved ones connected.
           </p>
 
-          <form>
-            <label className="login-label">Email Address</label>
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => {
+              console.error("❌ Google Login Failed");
+            }}
+          />
 
-            <div className="login-input-wrap">
-              <Mail size={19} />
-              <input
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-
-            <label className="login-label">Password</label>
-
-            <div className="login-input-wrap">
-              <LockKeyhole size={19} />
-
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-
-              <button
-                type="button"
-                className="login-password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-              </button>
-            </div>
-
-            <div className="login-options">
-              <label className="login-remember">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                />
-                Remember me
-              </label>
-
-              <a href="/forgot-password" className="login-forgot">
-                Forgot Password?
-              </a>
-            </div>
-
-            <button type="submit" className="login-submit">
-              Sign In <ArrowRight size={17} />
-            </button>
-          </form>
-
-          <div className="login-divider">OR CONTINUE WITH</div>
-
-          <button
-            type="button"
-            className="login-google"
-            onClick={() => googlelogin()}
-          >
-            <span className="login-google-icon">G</span>
-            Continue with Google
-          </button>
-
-          <div className="login-signup">
-            Don't have an account? <a href="/signup">Create Account</a>
+          <div className="login-google-note">
+            <ShieldCheck size={16} />
+            <span>Secure sign-in powered by Google</span>
           </div>
 
           <div className="login-security">
-            <LockKeyhole size={13} />
-            Your information is protected with secure access.
+            <ShieldCheck size={13} />
+            Your Google password is never shared with RakshTag.
           </div>
         </section>
       </div>

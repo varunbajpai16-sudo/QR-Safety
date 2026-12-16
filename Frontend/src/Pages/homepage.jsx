@@ -174,7 +174,7 @@ export default function HomePage() {
             </p>
 
             <div className="hero-actions">
-              <a className="btn btn-primary btn-large" href="#get-started" onClick={(e) => { e.preventDefault(); navigate('/get-started'); }}>
+              <a className="btn btn-primary btn-large" href="#get-started" onClick={(e) => { e.preventDefault(); navigate('/dashboard'); }}>
                 Generate Your QR <ArrowRight size={19} />
               </a>
               <button
