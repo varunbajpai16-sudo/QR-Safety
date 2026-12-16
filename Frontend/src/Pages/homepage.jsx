@@ -122,6 +122,7 @@ export default function HomePage() {
   if(loader && !localStorage.getItem("loaderShown")) {
     setTimeout(()=>{
       localStorage.setItem("loaderShown", "true");
+      localStorage.getItem("google_token") ? navigate("/dashboard") : navigate("/");
       setLoader(false);
     }, 3000)
     return <RakshTagLoader />

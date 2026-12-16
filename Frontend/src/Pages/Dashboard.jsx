@@ -2076,6 +2076,89 @@ export default function Dashboard() {
          .qr-dashboard *, .qr-dashboard *::before, .qr-dashboard *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
        }
 
+
+       /* ===== Overview layout: styles for the redesigned dashboard ===== */
+       .overview-intro {
+         display:flex; align-items:flex-end; justify-content:space-between; gap:24px;
+         margin:0 0 22px; padding:2px 0 4px;
+       }
+       .overview-intro h2 { margin:7px 0 8px; color:#142142; font:800 clamp(22px,2.2vw,29px)/1.2 'Manrope',sans-serif; letter-spacing:-.9px; }
+       .overview-intro p { margin:0; color:#71809b; font-size:13px; line-height:1.6; }
+       .eyebrow { display:inline-flex; color:#168bd0; font-size:10px; font-weight:800; letter-spacing:1.35px; }
+       .overview-intro .primary-btn { flex:none; }
+       .safety-status-card {
+         display:flex; align-items:center; gap:15px; margin:0 0 16px; padding:18px 20px;
+         background:linear-gradient(110deg,#fff 0%,#f4faff 100%); border:1px solid #dfeaf6;
+         border-radius:16px; box-shadow:0 5px 18px rgba(23,42,82,.035);
+       }
+       .safety-status-mark { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:13px; background:#e5f7f1; color:#11966d; }
+       .safety-status-copy { flex:1; min-width:0; }
+       .safety-status-label { display:block; margin-bottom:4px; color:#8291a8; font-size:9px; font-weight:800; letter-spacing:1.1px; }
+       .safety-status-copy h3 { margin:0; color:#18294b; font-size:15px; font-weight:800; }
+       .safety-status-copy p { margin:5px 0 0; color:#7b8aa2; font-size:10px; line-height:1.5; }
+       .status-manage { display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:none; padding:9px 12px; border:1px solid #dce8f5; border-radius:9px; background:#fff; color:#267ab7; font:700 11px 'Manrope',sans-serif; cursor:pointer; }
+       .status-manage:hover { background:#f0f8ff; border-color:#bcdcf3; }
+       .overview-quick-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin:0 0 19px; }
+       .quick-stat { display:flex; align-items:center; gap:12px; min-width:0; padding:14px 16px; border:1px solid #e4ebf5; border-radius:14px; background:#fff; box-shadow:0 4px 15px rgba(23,42,82,.025); }
+       .quick-stat-icon { display:grid; place-items:center; flex:none; width:37px; height:37px; border-radius:11px; background:#e7f5ff; color:#159bd7; }
+       .quick-stat-icon.green { background:#e3f8ef; color:#11966d; }
+       .quick-stat-icon.purple { background:#f0eaff; color:#8660d5; }
+       .quick-stat>div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+       .quick-stat strong { color:#18294b; font-size:19px; line-height:1; font-weight:800; }
+       .quick-stat span:not(.quick-stat-icon) { color:#8491a7; font-size:10px; }
+       .overview-main-grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr); gap:17px; align-items:start; margin:0 0 17px; }
+       .overview-tags-panel,.overview-activity-panel { min-width:0; }
+       .overview-tags-panel .panel-heading,.overview-activity-panel .panel-heading { padding:17px 19px 13px; }
+       .overview-tag-list { padding:0 18px; }
+       .overview-tag-row { display:flex; align-items:center; gap:12px; min-height:67px; padding:10px 0; border-top:1px solid #edf1f7; }
+       .overview-tag-row:first-child { border-top:0; }
+       .overview-tag-row .item-icon { display:grid; place-items:center; flex:none; width:39px; height:39px; border-radius:12px; }
+       .overview-tag-meta { display:flex; flex:1; flex-direction:column; gap:4px; min-width:0; }
+       .overview-tag-meta strong { overflow:hidden; color:#253656; font-size:11px; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
+       .overview-tag-meta span { color:#8a97aa; font-size:9px; }
+       .status-pill { display:inline-flex; align-items:center; gap:5px; flex:none; padding:5px 8px; border-radius:20px; font-size:9px; font-weight:800; }
+       .status-pill.active { color:#087f60; background:#e1f8ef; }
+       .status-pill.inactive { color:#69758b; background:#eef1f5; }
+       .status-dot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+       .more-btn { display:grid; place-items:center; flex:none; width:29px; height:29px; border:0; border-radius:8px; background:transparent; color:#8997aa; cursor:pointer; }
+       .more-btn:hover { background:#eef7ff; color:#168bd0; }
+       .overview-add-row { display:flex; align-items:center; justify-content:center; gap:7px; width:calc(100% - 36px); margin:4px 18px 15px; padding:10px; border:1px dashed #c9dced; border-radius:9px; background:#f8fbff; color:#2585bf; font:700 10px 'Manrope',sans-serif; cursor:pointer; }
+       .overview-add-row:hover { background:#eff8ff; border-color:#8ec9eb; }
+       .overview-empty { padding:20px 0; color:#8491a7; font-size:11px; }
+       .overview-activity-panel .activity-list { padding:0 18px; }
+       .overview-activity-panel .activity-item { display:flex; gap:10px; padding:12px 0; border-top:1px solid #edf1f7; }
+       .overview-activity-panel .activity-item:first-child { border-top:0; }
+       .overview-activity-panel .activity-icon { display:grid; place-items:center; flex:none; width:33px; height:33px; border-radius:10px; }
+       .overview-activity-panel .activity-info { min-width:0; }
+       .overview-activity-panel .activity-info strong { color:#293a5b; font-size:10px; }
+       .overview-activity-panel .activity-info p { margin:3px 0; color:#8290a7; font-size:9px; line-height:1.4; }
+       .overview-activity-panel .activity-time { color:#a0aabd; font-size:8px; }
+       .scan-location-note { display:flex; align-items:center; gap:4px; margin-top:5px; color:#168b75; font-size:8px; }
+       .activity-privacy-note { display:flex; align-items:flex-start; gap:7px; margin:5px 15px 14px; padding:10px; border-radius:9px; background:#f2f8ff; color:#6482a9; font-size:8px; line-height:1.5; }
+       .activity-privacy-note svg { flex:none; color:#4388c7; }
+       .overview-family-row { display:flex; align-items:center; justify-content:space-between; gap:18px; margin:0 0 12px; padding:17px 19px; border:1px solid #e1eaf5; border-radius:15px; background:#fff; }
+       .overview-family-row h3 { margin:5px 0 4px; color:#1c2d4d; font-size:13px; }
+       .overview-family-row p { margin:0; color:#8290a7; font-size:9px; }
+       .overview-family-right { display:flex; align-items:center; gap:12px; flex:none; }
+       .family-summary { color:#118364; font-size:10px; font-weight:800; }
+       .overview-family-right .secondary-btn { display:inline-flex; align-items:center; gap:5px; padding:8px 10px; border:1px solid #dce6f3; border-radius:8px; background:#fff; font:700 9px 'Manrope',sans-serif; cursor:pointer; }
+       .overview-demo-note { display:flex; align-items:center; gap:7px; margin:0; color:#9aa6b8; font-size:8px; line-height:1.5; }
+       .overview-demo-note svg { flex:none; }
+       @media(max-width:1050px) { .overview-main-grid { grid-template-columns:1fr; } }
+       @media(max-width:700px) {
+         .overview-intro { align-items:flex-start; flex-direction:column; gap:14px; }
+         .overview-intro .primary-btn { width:100%; }
+         .overview-quick-stats { grid-template-columns:1fr; gap:9px; }
+         .quick-stat { padding:11px 13px; }
+         .safety-status-card { align-items:flex-start; flex-wrap:wrap; padding:14px; }
+         .safety-status-copy { flex:1 1 calc(100% - 60px); }
+         .status-manage { margin-left:59px; }
+         .overview-tag-row { gap:8px; }
+         .overview-tag-meta strong { font-size:10px; }
+         .overview-family-row { align-items:flex-start; flex-direction:column; }
+         .overview-family-right { width:100%; justify-content:space-between; }
+       }
+
      `}</style>
 
       {/* Sidebar */}
@@ -2227,211 +2310,109 @@ export default function Dashboard() {
         <div className="dash-content">
           {activePage === "Overview" && (
             <>
-              <section className="welcome-row">
+              <section className="overview-intro">
                 <div>
-                  <h2>Welcome back! 👋</h2>
-                  <p>
-                    Here's what's happening with your RakshTag account.
-                  </p>
+                  <span className="eyebrow">YOUR SAFETY SPACE</span>
+                  <h2>Everything important, at a glance.</h2>
+                  <p>Manage your family bands and belongings from one place.</p>
                 </div>
-
-                <button
-                  className="primary-btn"
-                  onClick={() => setShowCreate(true)}
-                >
-                  <Plus size={17} />
-                  Create New QR
+                <button className="primary-btn" onClick={() => setShowCreate(true)}>
+                  <Plus size={17} /> Add a QR tag
                 </button>
               </section>
 
-              {/* Statistics */}
-              <section className="stats-grid">
-                <div className="stat-card">
-                  <div className="stat-top">
-                    <div className="stat-icon blue">
-                      <QrCode size={20} />
-                    </div>
-                    <span className="stat-trend">
-                      <ArrowUpRight size={12} /> Active
-                    </span>
-                  </div>
-                  <div className="stat-label">Total QR Codes</div>
-                  <div className="stat-value">{items.length}</div>
-                  <div className="stat-description">
-                    All registered QR codes
-                  </div>
+              <section className="safety-status-card">
+                <div className="safety-status-mark"><ShieldCheck size={24} /></div>
+                <div className="safety-status-copy">
+                  <span className="safety-status-label">ACCOUNT STATUS</span>
+                  <h3>{activeCount} of {items.length} QR tags are active</h3>
+                  <p>Your active tags can help a finder contact you if something gets lost.</p>
                 </div>
+                <button className="status-manage" onClick={() => setActivePage("My QR Codes")}>
+                  Manage tags <ChevronRight size={15} />
+                </button>
+              </section>
 
-                <div className="stat-card">
-                  <div className="stat-top">
-                    <div className="stat-icon green">
-                      <ShieldCheck size={20} />
-                    </div>
-                    <span className="stat-trend">
-                      <CheckCircle2 size={12} /> Live
-                    </span>
-                  </div>
-                  <div className="stat-label">Active QR Codes</div>
-                  <div className="stat-value">{activeCount}</div>
-                  <div className="stat-description">
-                    Currently enabled
-                  </div>
+              <section className="overview-quick-stats">
+                <div className="quick-stat">
+                  <span className="quick-stat-icon"><QrCode size={18}/></span>
+                  <div><strong>{items.length}</strong><span>Registered tags</span></div>
                 </div>
-
-                <div className="stat-card">
-                  <div className="stat-top">
-                    <div className="stat-icon purple">
-                      <Activity size={20} />
-                    </div>
-                    <span className="stat-trend">
-                      <ArrowUpRight size={12} /> Total
-                    </span>
-                  </div>
-                  <div className="stat-label">Total QR Scans</div>
-                  <div className="stat-value">{totalScans}</div>
-                  <div className="stat-description">
-                    Recorded scan events
-                  </div>
+                <div className="quick-stat">
+                  <span className="quick-stat-icon green"><ScanLine size={18}/></span>
+                  <div><strong>{totalScans}</strong><span>Total scans</span></div>
                 </div>
-
-                <div className="stat-card">
-                  <div className="stat-top">
-                    <div className="stat-icon orange">
-                      <Users size={20} />
-                    </div>
-                    <span className="stat-trend">Profiles</span>
-                  </div>
-                  <div className="stat-label">Family Profiles</div>
-                  <div className="stat-value">{familyMembers.length}</div>
-                  <div className="stat-description">
-                    Demo family profiles
-                  </div>
+                <div className="quick-stat">
+                  <span className="quick-stat-icon purple"><Users size={18}/></span>
+                  <div><strong>{familyMembers.length}</strong><span>Family profiles</span></div>
                 </div>
               </section>
 
-              {/* QR table and activity */}
-              <section className="overview-grid">
-                {renderItemTable()}
-
-                <div className="dash-panel">
+              <section className="overview-main-grid">
+                <div className="dash-panel overview-tags-panel">
                   <div className="panel-heading">
-                    <div>
-                      <h3>Recent Scan Activity</h3>
-                      <p>Latest QR code activity.</p>
-                    </div>
-
-                    <button
-                      className="view-all-btn"
-                      onClick={() => setActivePage("Scan Activity")}
-                    >
-                      View all <ChevronRight size={15} />
-                    </button>
+                    <div><h3>Your QR tags</h3><p>Items and people connected to your account.</p></div>
+                    <button className="view-all-btn" onClick={() => setActivePage("My QR Codes")}>See all <ChevronRight size={15}/></button>
                   </div>
+                  <div className="overview-tag-list">
+                    {items.slice(0, 4).map((item) => {
+                      const ItemIcon = item.icon;
+                      return (
+                        <div className="overview-tag-row" key={item.id}>
+                          <div className={`item-icon ${item.color}`}><ItemIcon size={19}/></div>
+                          <div className="overview-tag-meta">
+                            <strong>{item.name}</strong>
+                            <span>{item.category}</span>
+                          </div>
+                          <span className={`status-pill ${item.status === "Active" ? "active" : "inactive"}`}>
+                            <span className="status-dot"/>{item.status}
+                          </span>
+                          <button className="more-btn" onClick={() => setSelectedItem(item)} aria-label={`Manage ${item.name}`}><MoreHorizontal size={19}/></button>
+                        </div>
+                      );
+                    })}
+                    {items.length === 0 && <div className="overview-empty">No tags yet. Add your first QR tag to get started.</div>}
+                  </div>
+                  <button className="overview-add-row" onClick={() => setShowCreate(true)}><Plus size={16}/> Add another QR tag</button>
+                </div>
 
+                <div className="dash-panel overview-activity-panel">
+                  <div className="panel-heading">
+                    <div><h3>Recent scans</h3><p>Know when someone scans a tag.</p></div>
+                    <button className="view-all-btn" onClick={() => setActivePage("Scan Activity")}>See all <ChevronRight size={15}/></button>
+                  </div>
                   <div className="activity-list">
                     {activities.slice(0, 3).map((activity) => (
                       <div className="activity-item" key={activity.id}>
-                        <div
-                          className={`activity-icon ${
-                            activity.type === "success" ? "success" : ""
-                          }`}
-                        >
-                          {activity.type === "success" ? (
-                            <MapPin size={17} />
-                          ) : (
-                            <ScanLine size={17} />
-                          )}
+                        <div className={`activity-icon ${activity.type === "success" ? "success" : ""}`}>
+                          {activity.type === "success" ? <MapPin size={17}/> : <ScanLine size={17}/>}
                         </div>
-
                         <div className="activity-info">
                           <strong>{activity.name}</strong>
-                          <p>{activity.location}</p>
-                          <span className="activity-time">
-                            <Clock
-                              size={10}
-                              style={{
-                                display: "inline",
-                                verticalAlign: "middle",
-                              }}
-                            />{" "}
-                            {activity.time}
-                          </span>
-                          <div className="activity-status">
-                            {activity.status}
-                          </div>
+                          <p>{activity.status}</p>
+                          <span className="activity-time">{activity.time}</span>
+                          {activity.location === "Location shared by finder" && <span className="scan-location-note"><MapPin size={11}/> Location shared by finder</span>}
                         </div>
                       </div>
                     ))}
                   </div>
+                  <div className="activity-privacy-note"><ShieldCheck size={15}/> Location appears only when the person scanning chooses to share it.</div>
                 </div>
               </section>
 
-              {/* Family section */}
-              <section className="dash-panel">
-                <div className="panel-heading">
-                  <div>
-                    <h3>Family Safety</h3>
-                    <p>Manage your connected family profiles.</p>
-                  </div>
-
-                  <button
-                    className="view-all-btn"
-                    onClick={() => setActivePage("Family Safety")}
-                  >
-                    Manage family <ChevronRight size={15} />
-                  </button>
+              <section className="overview-family-row">
+                <div>
+                  <span className="eyebrow">FAMILY SAFETY</span>
+                  <h3>People connected to you</h3>
+                  <p>Keep family profiles and their safety bands up to date.</p>
                 </div>
-
-                <div className="family-grid">
-                  {familyMembers.map((member) => (
-                    <div className="family-card" key={member.id}>
-                      <div
-                        className={`family-avatar ${
-                          member.color === "blue" ? "blue" : ""
-                        }`}
-                      >
-                        <UserRound size={21} />
-                      </div>
-
-                      <div className="family-meta">
-                        <strong>{member.name}</strong>
-                        <span>{member.relation}</span>
-                      </div>
-
-                      <span
-                        className={`family-state ${
-                          member.status === "Setup needed" ? "pending" : ""
-                        }`}
-                      >
-                        {member.status}
-                      </span>
-                    </div>
-                  ))}
+                <div className="overview-family-right">
+                  <span className="family-summary">{familyMembers.filter((m) => m.status === "Protected").length} protected</span>
+                  <button className="secondary-btn" onClick={() => setActivePage("Family Safety")}>View family <ChevronRight size={14}/></button>
                 </div>
               </section>
 
-              {/* Safety banner */}
-              <section className="safety-banner">
-                <div className="banner-left">
-                  <div className="banner-icon">
-                    <ShieldCheck size={25} />
-                  </div>
-                  <div>
-                    <h3>Your safety network starts with one QR code.</h3>
-                    <p>
-                      Register another belonging or family profile to stay
-                      prepared.
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  className="banner-action"
-                  onClick={() => setShowCreate(true)}
-                >
-                  Add New QR <ArrowUpRight size={13} />
-                </button>
-              </section>
+              <p className="overview-demo-note"><AlertCircle size={13}/> Sample dashboard activity is currently shown. Connect your backend to display live scans and notifications.</p>
             </>
           )}
 
@@ -2639,14 +2620,14 @@ export default function Dashboard() {
                 <div className="shop-hero-copy">
                   <span className="shop-eyebrow"><Sparkles size={14} /> SAFETY THAT STAYS WITH THEM</span>
                   <h2>Give your family<br />a little more <em>peace of mind.</em></h2>
-                  <p>Choose a comfortable, QR-enabled SafeTrust band. Every band can be linked to a family safety profile.</p>
+                  <p>Choose a comfortable, QR-enabled RakshTag band. Every band can be linked to a family safety profile.</p>
                   <div className="shop-hero-points"><span><ShieldCheck size={15}/> Durable & comfortable</span><span><QrCode size={15}/> Unique QR identity</span></div>
                 </div>
-                <div className="shop-hero-art"><div className="shop-orbit orbit-one"/><div className="shop-orbit orbit-two"/><div className="band-visual"><div className="band-strap"/><div className="band-face"><QrCode size={54}/><small>SAFETRUST</small></div></div><span className="floating-tag">STAY CONNECTED</span></div>
+                <div className="shop-hero-art"><div className="shop-orbit orbit-one"/><div className="shop-orbit orbit-two"/><div className="band-visual"><div className="band-strap"/><div className="band-face"><QrCode size={54}/><small>RAKSHTAG</small></div></div><span className="floating-tag">STAY CONNECTED</span></div>
               </section>
 
               <div className="shop-section-heading">
-                <div><span className="shop-kicker">THE SAFETRUST COLLECTION</span><h2>Find the right band</h2><p>Available styles, ready to order.</p></div>
+                <div><span className="shop-kicker">THE RAKSHTAG COLLECTION</span><h2>Find the right band</h2><p>Available styles, ready to order.</p></div>
                 <button className="shop-cart-button" onClick={() => setShowBandOrder(true)}><ShoppingBag size={17}/> Cart <b>{bandCart.reduce((n, x) => n + x.qty, 0)}</b></button>
               </div>
 

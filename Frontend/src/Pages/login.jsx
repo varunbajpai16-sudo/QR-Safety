@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useGoogleLogin } from "@react-oauth/google";
 import {
   ShieldCheck,
   ArrowRight,
@@ -20,13 +22,22 @@ export default function Login() {
   const [remember, setRemember] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    // Connect your login API here
-    console.log({ email, password, remember });
-  };
+  const navigate = useNavigate();
+  const googlelogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        localStorage.setItem("google_token", tokenResponse.access_token);
+        console.log("Google login successful:", tokenResponse);
+        navigate("/dashboard");
+      } catch (err) {
+        console.error("Login failed:", err);
+      }
+    },
+    onError: (err) => {
+      console.error("Google Login Error:", err);
+      setError("Google authentication failed. Please try again.");
+    },
+  });
 
   return (
     <main className="login-page">
@@ -608,15 +619,14 @@ export default function Login() {
             src="/raksh-tag-shield-transparent.png"
             alt="RakshTag"
           />
-          <span className="login-brand-name">Raksh<span>Tag</span></span>
+          <span className="login-brand-name">
+            Raksh<span>Tag</span>
+          </span>
         </a>
-
-       
       </header>
 
       {/* MAIN */}
       <div className="login-main">
-
         {/* LEFT */}
         <section className="login-left">
           <span className="login-eyebrow">
@@ -631,8 +641,8 @@ export default function Login() {
           </h1>
 
           <p>
-            Sign in to manage your QR profiles, protect your belongings,
-            and keep your loved ones connected wherever life takes them.
+            Sign in to manage your QR profiles, protect your belongings, and
+            keep your loved ones connected wherever life takes them.
           </p>
 
           <div className="login-visual">
@@ -650,7 +660,9 @@ export default function Login() {
                   alt=""
                   style={{ width: 22, height: 22, objectFit: "contain" }}
                 />
-                <span>Raksh<span style={{ color: "#079be8" }}>Tag</span></span>
+                <span>
+                  Raksh<span style={{ color: "#079be8" }}>Tag</span>
+                </span>
               </div>
 
               <div className="login-qr-pattern">
@@ -659,9 +671,7 @@ export default function Login() {
                 ))}
               </div>
 
-              <div className="login-qr-caption">
-                SCAN TO CONNECT
-              </div>
+              <div className="login-qr-caption">SCAN TO CONNECT</div>
             </div>
 
             <div className="login-floating two">
@@ -695,7 +705,7 @@ export default function Login() {
             Enter your details to access your RakshTag account.
           </p>
 
-          <form onSubmit={handleSubmit}>
+          <form>
             <label className="login-label">Email Address</label>
 
             <div className="login-input-wrap">
@@ -728,10 +738,7 @@ export default function Login() {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword
-                  ? <EyeOff size={19} />
-                  : <Eye size={19} />
-                }
+                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
             </div>
 
@@ -760,18 +767,14 @@ export default function Login() {
           <button
             type="button"
             className="login-google"
-            onClick={() => {
-              // Connect Google OAuth here
-              console.log("Google login clicked");
-            }}
+            onClick={() => googlelogin()}
           >
             <span className="login-google-icon">G</span>
             Continue with Google
           </button>
 
           <div className="login-signup">
-            Don't have an account?{" "}
-            <a href="/signup">Create Account</a>
+            Don't have an account? <a href="/signup">Create Account</a>
           </div>
 
           <div className="login-security">
@@ -790,7 +793,9 @@ export default function Login() {
             alt="RakshTag"
             style={{ width: 31, height: 31 }}
           />
-          <span className="login-brand-name">Raksh<span>Tag</span></span>
+          <span className="login-brand-name">
+            Raksh<span>Tag</span>
+          </span>
         </a>
 
         <span>© {new Date().getFullYear()} RakshTag. All rights reserved.</span>
