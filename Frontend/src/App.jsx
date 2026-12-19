@@ -1,4 +1,4 @@
-import react from "react";
+
 import { Routes, Route } from "react-router-dom";
 import HomePage from "./Pages/homepage.jsx";
 import Features from "./Pages/Features.jsx";
@@ -16,7 +16,10 @@ function App() {
       <Route path="/how-it-works" element={<HowItWorks />} />
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/get-started" element={<Login />} />
-      <Route path="/scan" element={<QRScanPage />} />
+
+      {/* Public QR scanner */}
+      <Route path="/scan/:publicToken" element={<QRScanPage />} />
+
       <Route path="/dashboard" element={<Dashboard />} />
     </Routes>
   );

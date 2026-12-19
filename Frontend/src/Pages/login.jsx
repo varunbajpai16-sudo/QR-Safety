@@ -2,6 +2,15 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+
+import {
+  setUser,
+  setUserLoading,
+  setUserError,
+  clearUser,
+} from "../features/auth.slice.js";
+
 import {
   ShieldCheck,
   HeartHandshake,
@@ -9,11 +18,16 @@ import {
   Sparkles,
   Fingerprint,
 } from "lucide-react";
-
 export default function Login() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { user, isAuthenticated, isLoading } = useSelector(
+    (state) => state.user,
+  );
   const handleGoogleSuccess = async (response) => {
     try {
+      dispatch(setUserLoading(true));
+
       const result = await axios.post(
         "http://localhost:5000/api/auth/google",
         {
@@ -26,15 +40,50 @@ export default function Login() {
 
       console.log("✅ RakshTag Login Successful:", result.data);
 
-      navigate("/dashboard");
+      // Store authenticated user in Redux
+      dispatch(setUser(result.data.user));
+
+      // Redirect to dashboard
+      navigate("/dashboard", { replace: true });
     } catch (error) {
-      console.error(
-        "❌ Authentication Failed:",
-        error.response?.data?.message || error.message,
-      );
+      const errorMessage = error.response?.data?.message || error.message;
+
+      console.error("❌ Authentication Failed:", errorMessage);
+
+      dispatch(setUserError(errorMessage));
+    } finally {
+      dispatch(setUserLoading(false));
     }
   };
 
+  // Keep your existing return JSX and CSS below.
+  const handleLogout = async () => {
+    try {
+      dispatch(setUserLoading(true));
+
+      const response = await axios.post(
+        "http://localhost:5000/api/auth/logout",
+        {},
+        {
+          withCredentials: true,
+        },
+      );
+
+      if (response.data.success) {
+        dispatch(clearUser());
+
+        navigate("/get-started", { replace: true });
+      }
+    } catch (error) {
+      const errorMessage = error.response?.data?.message || "Logout failed";
+
+      dispatch(setUserError(errorMessage));
+
+      console.error("❌ Logout failed:", error);
+    } finally {
+      dispatch(setUserLoading(false));
+    }
+  };
   return (
     <main className="login-page">
       <style>{`
@@ -659,6 +708,145 @@ export default function Login() {
           .login-header-right { font-size: 11px; }
           .login-left h1 { font-size: 34px; }
         }
+
+        .google-login-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  transition: all 0.25s ease;
+  border-radius: 12px;
+}
+
+.google-login-wrapper:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 7px 12px #079be81c);
+}
+
+.google-login-wrapper > div {
+  width: 100%;
+  max-width: 100%;
+}
+
+.logged-in-card {
+  width: 100%;
+}
+
+.logged-in-profile {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  margin-bottom: 22px;
+  border: 1px solid #e2e9f3;
+  background: #f8fbff;
+  border-radius: 14px;
+}
+
+.logged-in-profile img {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #079be8;
+}
+
+.logged-in-profile h3 {
+  margin: 6px 0 4px;
+  font-size: 15px;
+  color: #101a39;
+}
+
+.logged-in-profile p {
+  margin: 0;
+  font-size: 11px;
+  color: #71809c;
+  word-break: break-word;
+}
+
+.logged-in-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #16a36b;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.logout-button {
+  width: 100%;
+  height: 48px;
+  margin-top: 12px;
+  border: 1px solid #fee2e2;
+  border-radius: 11px;
+  background: #fff5f5;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.logout-button:hover {
+  background: #fee2e2;
+}
+
+.logout-button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* Authentication Loading */
+.auth-loading {
+  width: 100%;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #f8fbff;
+  border: 1px solid #e5edf7;
+  border-radius: 15px;
+  animation: fadeIn .3s ease;
+}
+
+.auth-spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid #dceefa;
+  border-top-color: #079be8;
+  border-radius: 50%;
+  animation: authSpin .8s linear infinite;
+}
+
+.auth-loading-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #34415a;
+}
+
+.auth-loading-subtext {
+  font-size: 10px;
+  color: #8290a8;
+  margin-top: -10px;
+}
+
+@keyframes authSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
       `}</style>
 
       {/* HEADER */}
@@ -757,12 +945,74 @@ export default function Login() {
             your belongings, and keep your loved ones connected.
           </p>
 
-          <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={() => {
-              console.error("❌ Google Login Failed");
-            }}
-          />
+          <div className="google-login-wrapper">
+            {isLoading ? (
+              <div className="auth-loading">
+                <div className="auth-spinner" />
+
+                <span className="auth-loading-text">
+                  {isAuthenticated ? "Logging you out..." : "Signing you in..."}
+                </span>
+
+                <span className="auth-loading-subtext">
+                  Please wait while we secure your connection.
+                </span>
+              </div>
+            ) : isAuthenticated && user ? (
+              <div className="logged-in-card">
+                <div className="logged-in-profile">
+                  <img
+                    src={user.avatar || user.picture || "/default-avatar.png"}
+                    alt={user.name || "User"}
+                    onError={(e) => {
+                      e.currentTarget.src = "/default-avatar.png";
+                    }}
+                  />
+
+                  <div>
+                    <span className="logged-in-status">
+                      <CheckCircle2 size={13} />
+                      You're logged in
+                    </span>
+
+                    <h3>{user.name || "RakshTag User"}</h3>
+                    <p>{user.email}</p>
+                  </div>
+                </div>
+
+                <button
+                  className="login-submit"
+                  onClick={() => navigate("/dashboard")}
+                  type="button"
+                >
+                  Go to Dashboard
+                </button>
+
+                <button
+                  className="logout-button"
+                  onClick={handleLogout}
+                  type="button"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="google-login-wrapper">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => {
+                    dispatch(setUserError("Google authentication failed"));
+                  }}
+                  theme="outline"
+                  size="large"
+                  shape="rectangular"
+                  text="continue_with"
+                  width="100%"
+                  logo_alignment="center"
+                />
+              </div>
+            )}
+          </div>
 
           <div className="login-google-note">
             <ShieldCheck size={16} />

@@ -1,0 +1,368 @@
+import asyncHandler from "express-async-handler";
+import crypto from "crypto";
+import QRCode from "qrcode";
+import { getIO } from "../config/socket.js";
+import Tag from "../model/tag.model.js";
+
+// Allowed item categories
+const ALLOWED_TYPES = ["CHILD", "BAG", "ELECTRONICS", "KEYS", "OTHER"];
+
+// Validate and sanitize category-specific details
+const validateItemDetails = (itemType, details = {}) => {
+  if (!details || typeof details !== "object" || Array.isArray(details)) {
+    throw new Error("Item details must be a valid object");
+  }
+
+  const allowedFields = {
+    CHILD: ["childName", "age", "guardianName", "guardianPhone", "description"],
+    BAG: ["brand", "color", "description"],
+    ELECTRONICS: ["brand", "model", "color", "serialNumber", "description"],
+    KEYS: ["description", "keyType"],
+    OTHER: ["description"],
+  };
+
+  const sanitizedDetails = {};
+
+  for (const [key, value] of Object.entries(details)) {
+    if (!allowedFields[itemType].includes(key)) {
+      throw new Error(`Invalid field '${key}' for ${itemType}`);
+    }
+
+    if (
+      value !== null &&
+      typeof value !== "string" &&
+      typeof value !== "number"
+    ) {
+      throw new Error(`Invalid value for ${key}`);
+    }
+
+    if (typeof value === "string" && value.length > 500) {
+      throw new Error(`${key} cannot exceed 500 characters`);
+    }
+
+    sanitizedDetails[key] = typeof value === "string" ? value.trim() : value;
+  }
+
+  if (
+    itemType === "CHILD" &&
+    sanitizedDetails.age !== undefined &&
+    (!Number.isInteger(Number(sanitizedDetails.age)) ||
+      Number(sanitizedDetails.age) < 0 ||
+      Number(sanitizedDetails.age) > 18)
+  ) {
+    throw new Error("Invalid child age");
+  }
+
+  return sanitizedDetails;
+};
+
+// Generate QR code
+const generateQR = async (publicToken) => {
+  const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
+
+  if (!frontendUrl) {
+    throw new Error("FRONTEND_URL is not configured");
+  }
+
+  const scanUrl = `${frontendUrl}/scan/${publicToken}`;
+
+  const qrCode = await QRCode.toDataURL(scanUrl, {
+    errorCorrectionLevel: "H",
+    type: "image/png",
+    width: 400,
+    margin: 2,
+  });
+
+  return { qrCode, scanUrl };
+};
+
+// ========================================
+// 1. CREATE TAG
+// ========================================
+
+export const createTag = asyncHandler(async (req, res) => {
+  const { itemType, itemName, itemDetails = {} } = req.body;
+
+  if (!itemType || !itemName?.trim()) {
+    res.status(400);
+    throw new Error("Item type and item name are required");
+  }
+  console.log("Received itemType:", itemType);
+  console.log("Allowed types:", ALLOWED_TYPES);
+
+  if (!ALLOWED_TYPES.includes(itemType)) {
+    res.status(400);
+    throw new Error("Invalid item type");
+  }
+
+  const sanitizedDetails = validateItemDetails(itemType, itemDetails);
+
+  // Generate cryptographically secure token
+  const publicToken = crypto.randomBytes(32).toString("hex");
+
+  // Generate QR before saving
+  const { qrCode, scanUrl } = await generateQR(publicToken);
+
+  // Create database record
+  const tag = await Tag.create({
+    userId: req.user._id,
+    itemType,
+    itemName: itemName.trim(),
+    itemDetails: sanitizedDetails,
+    publicToken,
+  });
+
+  res.status(201).json({
+    success: true,
+    message: "RakshTag created successfully",
+    data: {
+      tag,
+      qrCode,
+      scanUrl,
+    },
+  });
+});
+
+// ========================================
+// 2. GET ALL USER TAGS
+// ========================================
+
+export const getMyTags = asyncHandler(async (req, res) => {
+  const tags = await Tag.find({
+    userId: req.user._id,
+  }).sort({ createdAt: -1 });
+
+  res.status(200).json({
+    success: true,
+    total: tags.length,
+    data: tags,
+  });
+});
+
+// ========================================
+// 3. GET SINGLE TAG
+// ========================================
+
+export const getTagById = asyncHandler(async (req, res) => {
+  const tag = await Tag.findOne({
+    _id: req.params.id,
+    userId: req.user._id,
+  });
+
+  if (!tag) {
+    res.status(404);
+    throw new Error("Tag not found");
+  }
+
+  const { qrCode, scanUrl } = await generateQR(tag.publicToken);
+
+  res.status(200).json({
+    success: true,
+    data: {
+      tag,
+      qrCode,
+      scanUrl,
+    },
+  });
+});
+
+// ========================================
+// 4. UPDATE TAG
+// ========================================
+
+export const updateTag = asyncHandler(async (req, res) => {
+  const { itemName, itemType, itemDetails, status } = req.body;
+
+  const tag = await Tag.findOne({
+    _id: req.params.id,
+    userId: req.user._id,
+  });
+
+  if (!tag) {
+    res.status(404);
+    throw new Error("Tag not found");
+  }
+
+  // Update item name
+  if (itemName !== undefined) {
+    if (
+      typeof itemName !== "string" ||
+      !itemName.trim() ||
+      itemName.trim().length > 100
+    ) {
+      res.status(400);
+      throw new Error("Invalid item name");
+    }
+
+    tag.itemName = itemName.trim();
+  }
+
+  // Update item category
+  if (itemType !== undefined) {
+    if (!ALLOWED_TYPES.includes(itemType)) {
+      res.status(400);
+      throw new Error("Invalid item type");
+    }
+
+    tag.itemType = itemType;
+  }
+
+  // Update item details
+  if (itemDetails !== undefined || itemType !== undefined) {
+    const detailsToValidate =
+      itemDetails !== undefined ? itemDetails : tag.itemDetails;
+
+    tag.itemDetails = validateItemDetails(tag.itemType, detailsToValidate);
+  }
+
+  // Update tag status
+  if (status !== undefined) {
+    const allowedStatuses = ["ACTIVE", "INACTIVE", "LOST"];
+
+    if (!allowedStatuses.includes(status)) {
+      res.status(400);
+      throw new Error("Invalid tag status");
+    }
+
+    tag.status = status;
+  }
+
+  await tag.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Tag updated successfully",
+    data: tag,
+  });
+});
+
+// ========================================
+// 5. DELETE TAG
+// ========================================
+
+export const deleteTag = asyncHandler(async (req, res) => {
+  const tag = await Tag.findOne({
+    _id: req.params.id,
+    userId: req.user._id,
+  });
+
+  if (!tag) {
+    res.status(404);
+    throw new Error("Tag not found");
+  }
+
+  await tag.deleteOne();
+
+  res.status(200).json({
+    success: true,
+    message: "Tag deleted successfully",
+  });
+});
+
+// ========================================
+// 6. PUBLIC QR SCAN
+// ========================================
+
+export const scanTag = asyncHandler(async (req, res) => {
+  const { publicToken } = req.params;
+  const { location } = req.body || {};
+
+  const tag = await Tag.findOne({ publicToken });
+
+  if (!tag) {
+    res.status(404);
+    throw new Error("Invalid or unregistered RakshTag");
+  }
+
+  if (tag.status === "INACTIVE") {
+    return res.status(200).json({
+      success: true,
+      active: false,
+      message: "This RakshTag is currently inactive",
+    });
+  }
+
+  // Validate optional scanner location
+  let safeLocation = null;
+
+  if (location !== undefined && location !== null) {
+    const { latitude, longitude, accuracy } = location;
+
+    const valid =
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude) &&
+      latitude >= -90 &&
+      latitude <= 90 &&
+      longitude >= -180 &&
+      longitude <= 180 &&
+      (accuracy === undefined || (Number.isFinite(accuracy) && accuracy >= 0));
+
+    if (!valid) {
+      res.status(400);
+      throw new Error("Invalid scanner location");
+    }
+
+    safeLocation = {
+      latitude,
+      longitude,
+      ...(accuracy !== undefined && { accuracy }),
+    };
+  }
+
+  // Update scan statistics
+  const updatedTag = await Tag.findOneAndUpdate(
+    { _id: tag._id },
+    {
+      $inc: { totalScans: 1 },
+      $set: { lastScannedAt: new Date() },
+    },
+    { returnDocument: "after" },
+  );
+  const ownerId = updatedTag.userId.toString();
+  const ownerRoom = `user:${ownerId}`;
+
+  const connectedSockets = getIO().sockets.adapter.rooms.get(ownerRoom);
+
+  console.log("📢 TARGET ROOM:", ownerRoom);
+  console.log(
+    "👥 SOCKETS IN OWNER ROOM:",
+    connectedSockets ? [...connectedSockets] : [],
+  );
+
+  getIO()
+    .to(ownerRoom)
+    .emit("qr-scanned", {
+      title: "RAKSHTAG Alert",
+      message: "Someone scanned your QR code!",
+      itemName: updatedTag.itemName,
+      scannedAt: new Date(),
+      location: location || null,
+    });
+  // Notify the tag owner
+  try {
+    getIO().to(`user:${updatedTag.userId}`).emit("qr-scanned", {
+      title: "RAKSHTAG Alert",
+      message: "Someone scanned your QR code!",
+      itemName: updatedTag.itemName,
+      scannedAt: new Date(),
+      location: safeLocation,
+    });
+  } catch (error) {
+    console.error("Socket notification failed:", error);
+  }
+
+  // Return only safe public information
+  return res.status(200).json({
+    success: true,
+    active: true,
+    data: {
+      itemType: updatedTag.itemType,
+      itemName: updatedTag.itemName,
+      status: updatedTag.status,
+      availableActions:
+        updatedTag.itemType === "CHILD"
+          ? ["CONTACT_GUARDIAN"]
+          : ["CONTACT_OWNER"],
+    },
+  });
+});

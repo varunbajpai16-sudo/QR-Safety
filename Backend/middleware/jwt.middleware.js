@@ -3,12 +3,13 @@
 import asyncHandler from "express-async-handler";
 import jwt from "jsonwebtoken";
 
-import User from "../model/user.schema.js";
+import User from "../model/user.model.js";
 
 // 🔐 Verify JWT and authenticate user
 export const verifyJWT = asyncHandler(async (req, res, next) => {
   // 1️⃣ Get token from HTTP-only cookie
   const token = req.cookies?.rakshTagToken;
+  console.log("Token from cookie:", token); // Debugging line
 
   if (!token) {
     return res.status(401).json({
@@ -42,7 +43,7 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
           : "Invalid authentication token.",
     });
   }
-
+console.log("Decoded JWT payload:", decoded); // Debugging line
   // 3️⃣ Validate decoded user ID
   if (!decoded?.sub) {
     return res.status(401).json({
@@ -55,7 +56,9 @@ export const verifyJWT = asyncHandler(async (req, res, next) => {
   const user = await User.findById(decoded.sub).select(
     "-__v"
   );
-
+console.log("JWT USER ID:", decoded.sub);
+console.log("DATABASE:", User.db.name);
+console.log("COLLECTION:", User.collection.name);
   if (!user) {
     return res.status(401).json({
       success: false,

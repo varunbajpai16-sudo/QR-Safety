@@ -1,10 +1,10 @@
-
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 
 // 🛣️ Import Routes
 import authRouter from "./routes/auth.route.js";
+import tagRoutes from "./routes/tag.route.js";
 
 const app = express();
 
@@ -13,7 +13,7 @@ app.use(
   cors({
     origin: process.env.FRONTEND_URL || "http://localhost:5173",
     credentials: true,
-  })
+  }),
 );
 
 // 🍪 Cookie Parser
@@ -28,6 +28,7 @@ app.use(express.static("public"));
 
 // 🔐 Authentication Routes
 app.use("/api/auth", authRouter);
+app.use("/api/tags", tagRoutes);
 
 // 🏠 Health Check
 app.get("/", (req, res) => {

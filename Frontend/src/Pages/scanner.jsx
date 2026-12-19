@@ -1,38 +1,92 @@
-import React, { useEffect, useState } from "react";
-import { Phone, MessageCircle, ShieldAlert, ShieldCheck, Heart, MapPin, ArrowUpRight, LockKeyhole, Send, UserRound, CheckCircle2, Sparkles, Navigation, RefreshCw, LocateFixed } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import axios from "axios";
+import { Phone, ShieldAlert, ShieldCheck, Heart, MapPin, ArrowUpRight, LockKeyhole, UserRound, CheckCircle2, Sparkles, Navigation, RefreshCw, LocateFixed } from "lucide-react";
 
 function Brand() {
   return <a className="brand" href="/" aria-label="RakshTag home"><img src="/raksh-tag-shield-transparent.png" alt="RakshTag shield logo" /><span>Raksh<span className="brand-blue">Tag</span></span></a>;
 }
 
 const QRScanPage = () => {
-  // Demo data: replace with data fetched using the scanned QR ID.
-  const guardian = { name: "Registered Parent", phone: "+919876543210" };
-  const item = { name: "Family Safety Wristband", owner: "Registered Family", type: "Child Safety" };
-  const [message, setMessage] = useState("Hello, I found this person/item. Please contact me.");
-  const [showMessage, setShowMessage] = useState(false);
+  const { publicToken } = useParams();
+  const API_BASE_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+
+  const [item, setItem] = useState({ name: "Verifying QR code...", owner: "RakshTag", type: "Safety profile" });
   const [location, setLocation] = useState(null);
   const [locationStatus, setLocationStatus] = useState("loading");
+  const [scanStatus, setScanStatus] = useState("loading");
+  const [scanError, setScanError] = useState("");
+  const scanSubmitted = useRef(false);
+
+  const submitScan = async (capturedLocation) => {
+    if (scanSubmitted.current || !publicToken) return;
+    scanSubmitted.current = true;
+    setScanStatus("loading");
+    try {
+      // This assumes the tag router is mounted at /api/tags.
+      const response = await axios.post(
+        `${API_BASE_URL}/api/tags/scan/${encodeURIComponent(publicToken)}`,
+        { location: capturedLocation },
+        { withCredentials: false }
+      );
+
+      const result = response.data;
+      if (result.active === false) {
+        setScanStatus("inactive");
+        setScanError(result.message || "This RakshTag is inactive.");
+        return;
+      }
+
+      const tag = result.data || {};
+      setItem({
+        name: tag.itemName || "Registered safety tag",
+        owner: "Registered with RakshTag",
+        type: tag.itemType || "Safety profile",
+      });
+      setScanStatus("success");
+    } catch (error) {
+      scanSubmitted.current = false;
+      setScanStatus("error");
+      setScanError(error.response?.data?.message || error.message || "Unable to register this QR scan.");
+    }
+  };
 
   const getLocation = () => {
-    if (!navigator.geolocation) { setLocationStatus("unsupported"); return; }
+    if (!navigator.geolocation) {
+      setLocationStatus("unsupported");
+      submitScan(null);
+      return;
+    }
+
     setLocationStatus("loading");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const { latitude, longitude, accuracy } = coords;
-        setLocation({ latitude, longitude, accuracy, mapsUrl: `https://www.google.com/maps?q=${latitude},${longitude}` });
+        const capturedLocation = { latitude, longitude, accuracy };
+        setLocation({ ...capturedLocation, mapsUrl: `https://www.google.com/maps?q=${latitude},${longitude}` });
         setLocationStatus("success");
+        submitScan(capturedLocation);
       },
-      (error) => setLocationStatus(error.code === error.PERMISSION_DENIED ? "denied" : "error"),
+      (error) => {
+        setLocationStatus(error.code === error.PERMISSION_DENIED ? "denied" : "error");
+        // The QR scan is still registered even if the scanner declines location access.
+        submitScan(null);
+      },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   };
-  useEffect(() => { getLocation(); }, []);
-  const handleCall = () => { window.location.href = `tel:${guardian.phone}`; };
-  const handleMessage = () => {
-    const locationText = location ? `\n\nMy current location: ${location.mapsUrl}` : "\n\nI am unable to share my current location.";
-    window.location.href = `sms:${guardian.phone}?body=${encodeURIComponent(`${message}${locationText}`)}`;
-  };
+
+  useEffect(() => {
+    if (!publicToken) {
+      setScanStatus("error");
+      setScanError("QR token is missing. Please scan a valid RakshTag QR code.");
+      return;
+    }
+    getLocation();
+    // Register once when this QR page is opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [publicToken]);
+
   const handleEmergency = () => { window.location.href = "tel:112"; };
 
   return <div className="qr-scan-page">
@@ -57,7 +111,7 @@ const QRScanPage = () => {
     `}</style>
 
     <div className="ambient ambient-one" /><div className="ambient ambient-two" /><div className="ambient ambient-three" />
-    <header className="scan-header"><Brand /><div className="verified-tag"><ShieldCheck size={15} />Verified QR</div></header>
+    <header className="scan-header"><Brand /><div className="verified-tag"><ShieldCheck size={15} />{scanStatus === "success" ? "Verified QR" : "QR Safety Check"}</div></header>
     <main className="scan-main"><div className="scan-content">
       <section className="scan-hero">
         <div className="scan-success-icon"><img src="/raksh-tag-shield-transparent.png" alt="RakshTag Safety" className="scan-shield-logo" /></div>
@@ -65,9 +119,20 @@ const QRScanPage = () => {
         <h1>You've found a way<span> to help someone.</span></h1>
         <p>This QR code is connected to a registered safety profile. Choose an option below to help contact their family.</p>
       </section>
-      <section className="found-profile"><div className="profile-top">
+      <section className="found-profile" aria-live="polite">
+        <div className="profile-top">
+          <div className="profile-avatar"><ShieldCheck size={26} /></div>
+          <div className="profile-info">
+            <span>QR SCAN STATUS</span>
+            <h2>{scanStatus === "success" ? "Scan registered" : scanStatus === "loading" ? "Verifying QR code..." : scanStatus === "inactive" ? "Tag inactive" : "Unable to verify QR"}</h2>
+            <p>{scanStatus === "success" ? "The registered family has been notified if their dashboard is connected." : scanStatus === "loading" ? "Please wait while we securely verify this tag." : scanError}</p>
+          </div>
+          <div className="profile-verified"><ShieldCheck size={19} /></div>
+        </div>
+      </section>
+      {scanStatus === "success" && <section className="found-profile"><div className="profile-top">
         <div className="profile-avatar"><UserRound size={28} /></div><div className="profile-info"><span>REGISTERED PROFILE</span><h2>{item.name}</h2><p>{item.type}</p></div><div className="profile-verified"><ShieldCheck size={19} /></div>
-      </div><div className="profile-divider" /><div className="profile-owner"><div><span>Registered with</span><strong>{item.owner}</strong></div><div className="profile-owner-icon"><LockKeyhole size={17} /></div></div></section>
+      </div><div className="profile-divider" /><div className="profile-owner"><div><span>Registered with</span><strong>{item.owner}</strong></div><div className="profile-owner-icon"><LockKeyhole size={17} /></div></div></section>}
       <section className="finder-location"><div className="finder-location-header"><div className="finder-location-icon"><LocateFixed size={22} /></div><div className="finder-location-info"><h3>Your current location</h3>
         {locationStatus === "loading" && <p>Requesting location permission...</p>}
         {locationStatus === "success" && <p className="location-success"><CheckCircle2 size={14} />Location captured successfully</p>}
@@ -77,14 +142,12 @@ const QRScanPage = () => {
         {locationStatus === "success" && location && <div className="location-details"><div className="coordinates"><span>LATITUDE</span><strong>{location.latitude.toFixed(6)}</strong></div><div className="coordinates"><span>LONGITUDE</span><strong>{location.longitude.toFixed(6)}</strong></div><p className="accuracy-note"><Navigation size={11} style={{display:"inline"}} /> Estimated accuracy: ±{Math.round(location.accuracy)} metres</p><a href={location.mapsUrl} target="_blank" rel="noopener noreferrer" className="view-map-btn"><MapPin size={16} />View on Google Maps<ArrowUpRight size={15} /></a></div>}
         {locationStatus !== "success" && <button className="retry-location" onClick={getLocation} disabled={locationStatus === "loading"}>{locationStatus === "loading" ? <><RefreshCw size={15} className="spin-icon" />Getting location...</> : <><MapPin size={15} />Try location again</>}</button>}
       </section>
-      <section className="contact-section"><div className="section-heading"><span className="section-label">HOW CAN YOU HELP?</span><h2>Choose an action</h2><p>Select the easiest way to reach the registered family.</p></div>
-        <button className="action-card call-card" onClick={handleCall}><div className="action-icon call-icon"><Phone size={24} /></div><div className="action-details"><h3>Call Parent</h3><p>Speak directly with the registered guardian.</p></div><div className="action-arrow"><ArrowUpRight size={21} /></div></button>
-        <button className="action-card message-card" onClick={() => setShowMessage(!showMessage)}><div className="action-icon message-icon"><MessageCircle size={24} /></div><div className="action-details"><h3>Message Parent</h3><p>Send a message with your location to the family.</p></div><div className="action-arrow"><ArrowUpRight size={21} /></div></button>
-        {showMessage && <div className="message-composer"><label htmlFor="finder-message">Your message to the parent</label><textarea id="finder-message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Write a message to the family..." rows={3} /><button className="send-message-btn" onClick={handleMessage} disabled={!message.trim()}><Send size={17} />Continue to Send SMS</button></div>}
-        <button className="action-card emergency-card" onClick={handleEmergency}><div className="action-icon emergency-icon"><ShieldAlert size={24} /></div><div className="action-details"><h3>Contact Authorities</h3><p>Call emergency services if someone needs urgent help.</p></div><div className="action-arrow"><ArrowUpRight size={21} /></div></button>
+      <section className="contact-section">
+        <div className="section-heading"><span className="section-label">NEED URGENT HELP?</span><h2>Emergency assistance</h2><p>If someone is in immediate danger, contact emergency services.</p></div>
+        <button className="action-card emergency-card" onClick={handleEmergency}><div className="action-icon emergency-icon"><ShieldAlert size={24} /></div><div className="action-details"><h3>Call Emergency Services</h3><p>Contact India's emergency response number 112.</p></div><div className="action-arrow"><ArrowUpRight size={21} /></div></button>
       </section>
       <section className="location-card"><div className="location-icon"><MapPin size={21} /></div><div><h3>Help them get home safely</h3><p>If possible, stay nearby in a safe public place until their family or the appropriate authorities arrive.</p></div></section>
-      <section className="privacy-note"><LockKeyhole size={17} /><p>Your privacy matters. Your location is only included in the message when you choose to contact the registered family.</p></section>
+      <section className="privacy-note"><LockKeyhole size={17} /><p>Your privacy matters. Location is shared with the registered owner only when you grant browser location permission. You can deny permission and still register the scan.</p></section>
       <div className="scan-thankyou"><Heart size={17} /><span>A small action can make a big difference.</span></div>
     </div></main>
     <footer className="scan-footer"><div className="footer-brand"><img src="/raksh-tag-shield-transparent.png" alt="" /><span>Raksh<span>Tag</span></span></div><p>Helping people reconnect, one scan at a time.</p><span>© 2026 RakshTag</span></footer>

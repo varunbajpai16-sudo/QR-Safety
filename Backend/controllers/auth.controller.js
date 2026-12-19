@@ -1,20 +1,16 @@
-
 import asyncHandler from "express-async-handler";
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 
-import User from "../model/user.schema.js";
+import User from "../model/user.model.js";
 
-const googleClient = new OAuth2Client(
-  process.env.GOOGLE_CLIENT_ID
-);
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // 🍪 Cookie configuration
 const cookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite:
-    process.env.NODE_ENV === "production" ? "none" : "lax",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   path: "/",
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
 };
@@ -25,11 +21,9 @@ const generateAccessToken = (userId) => {
     throw new Error("JWT_SECRET is missing in environment variables");
   }
 
-  return jwt.sign(
-    { sub: userId.toString() },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
+  return jwt.sign({ sub: userId.toString() }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
 };
 
 // 🟢 Google Login / Register
@@ -66,12 +60,7 @@ export const googleAuth = asyncHandler(async (req, res) => {
   const payload = ticket.getPayload();
 
   // 3️⃣ Validate Google account details
-  if (
-    !payload ||
-    !payload.sub ||
-    !payload.email ||
-    !payload.email_verified
-  ) {
+  if (!payload || !payload.sub || !payload.email || !payload.email_verified) {
     return res.status(401).json({
       success: false,
       message: "Google account verification failed",
@@ -91,11 +80,9 @@ export const googleAuth = asyncHandler(async (req, res) => {
 
   // 4️⃣ Find existing user
   let user = await User.findOne({
-    $or: [
-      { googleId },
-      { email },
-    ],
+    $or: [{ googleId }, { email }],
   });
+
 
   if (user) {
     // Only verified Google email can be used for account linking
@@ -140,6 +127,9 @@ export const googleAuth = asyncHandler(async (req, res) => {
   // 6️⃣ Generate our backend JWT
   const accessToken = generateAccessToken(user._id);
 
+  console.log("NEW JWT USER ID:", user._id.toString());
+
+
   // 7️⃣ Store JWT in HTTP-only cookie
   res.cookie("rakshTagToken", accessToken, cookieOptions);
 
@@ -162,8 +152,7 @@ export const logout = asyncHandler(async (req, res) => {
   res.clearCookie("rakshTagToken", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite:
-      process.env.NODE_ENV === "production" ? "none" : "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     path: "/",
   });
 
@@ -185,9 +174,7 @@ export const getCurrentUser = asyncHandler(async (req, res) => {
     });
   }
 
-  const user = await User.findById(userId).select(
-    "-__v"
-  );
+  const user = await User.findById(userId).select("-__v");
 
   if (!user || !user.isActive) {
     return res.status(401).json({

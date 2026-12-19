@@ -1,0 +1,78 @@
+
+import mongoose from "mongoose";
+
+const tagSchema = new mongoose.Schema(
+  {
+    // Tag owner
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+
+    // Basic item information
+    itemType: {
+      type: String,
+      enum: [
+        "CHILD",
+        "BAG",
+        "ELECTRONICS",
+        "KEYS",
+        "OTHER",
+      ],
+      required: true,
+    },
+
+    itemName: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 100,
+    },
+
+    // Unique public identifier for QR scanning
+    publicToken: {
+      type: String,
+      required: true,
+      unique: true,
+      immutable: true,
+    },
+
+    // Category-specific information
+    itemDetails: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
+
+    // Tag status
+    status: {
+      type: String,
+      enum: ["ACTIVE", "INACTIVE", "LOST"],
+      default: "ACTIVE",
+    },
+
+    // QR scan statistics
+    totalScans: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    lastScannedAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// Index for user's tags
+tagSchema.index({ userId: 1, createdAt: -1 });
+
+
+const Tag = mongoose.model("Tag", tagSchema);
+
+export default Tag;

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import RakshTagLoader from "./Loading.jsx";
+import { useSelector } from "react-redux";
 import {
   ArrowRight,
   ShieldCheck,
@@ -99,7 +100,8 @@ function Brand() {
 }
 
 export default function HomePage() {
-  const[loader,setLoader]=useState(true);
+  const { isAuthenticated } = useSelector((state) => state.user);
+  const [loader, setLoader] = useState(true);
   const navigate = useNavigate();
   const [showDemo, setShowDemo] = useState(false);
 
@@ -118,16 +120,18 @@ export default function HomePage() {
       document.body.style.overflow = "";
     };
   }, [showDemo]);
-  
-  if(loader && !localStorage.getItem("loaderShown")) {
-    setTimeout(()=>{
+
+  if (loader && !localStorage.getItem("loaderShown")) {
+    setTimeout(() => {
       localStorage.setItem("loaderShown", "true");
-      localStorage.getItem("google_token") ? navigate("/dashboard") : navigate("/");
+      localStorage.getItem("google_token")
+        ? navigate("/dashboard")
+        : navigate("/");
       setLoader(false);
-    }, 3000)
-    return <RakshTagLoader />
+    }, 3000);
+    return <RakshTagLoader />;
   }
-  
+
   return (
     <main className="min-h-screen overflow-hidden bg-[#f7faff] text-[#101a39]">
       <div className="site-shell">
@@ -135,23 +139,54 @@ export default function HomePage() {
           <Brand />
 
           <nav className="nav-links" aria-label="Main navigation">
-            <a className="active" href="#home" onClick={(e) => { e.preventDefault(); navigate('/'); }}>
+            <a
+              className="active"
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/");
+              }}
+            >
               Home
             </a>
-            <a href="#features" onClick={(e) => { e.preventDefault(); navigate('/features'); }}>
+            <a
+              href="#features"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/features");
+              }}
+            >
               Features
             </a>
-            <a href="#how-it-works" onClick={(e) => { e.preventDefault(); navigate('/how-it-works'); }}>
+            <a
+              href="#how-it-works"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/how-it-works");
+              }}
+            >
               How It Works
             </a>
-            <a href="#pricing" onClick={(e) => { e.preventDefault(); navigate('/pricing'); }}>
+            <a
+              href="#pricing"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/pricing");
+              }}
+            >
               Pricing
             </a>
           </nav>
 
           <div className="header-actions">
-           
-            <a className="btn btn-primary" href="#get-started" onClick={(e) => { e.preventDefault(); navigate('/get-started'); }}>
+            <a
+              className="btn btn-primary"
+              href="#get-started"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/get-started");
+              }}
+            >
               Get Started <ArrowRight size={17} />
             </a>
           </div>
@@ -174,13 +209,23 @@ export default function HomePage() {
             </p>
 
             <div className="hero-actions">
-              <a className="btn btn-primary btn-large" href="#get-started" onClick={(e) => { e.preventDefault(); navigate('/dashboard'); }}>
+              <a
+                className="btn btn-primary btn-large"
+                href="#get-started"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(isAuthenticated ? "/dashboard" : "/get-started");
+                }}
+              >
                 Generate Your QR <ArrowRight size={19} />
               </a>
               <button
                 className="btn btn-demo btn-large"
                 type="button"
-                onClick={(e) => { e.preventDefault(); setShowDemo(true); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowDemo(true);
+                }}
                 aria-haspopup="dialog"
                 aria-label="Play RakshTag app demo"
               >
@@ -210,23 +255,44 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="hero-art" aria-label="A child wearing a QR safety wristband">
+          <div
+            className="hero-art"
+            aria-label="A child wearing a QR safety wristband"
+          >
             <div className="art-orbit orbit-one" />
             <div className="art-orbit orbit-two" />
 
             <div className="floating-label label-top">
-              <span className="mini-icon"><Backpack size={24} /></span>
-              <b>Bags &amp;<br />Luggage</b>
+              <span className="mini-icon">
+                <Backpack size={24} />
+              </span>
+              <b>
+                Bags &amp;
+                <br />
+                Luggage
+              </b>
             </div>
 
             <div className="floating-label label-mid">
-              <span className="mini-icon violet"><KeyRound size={23} /></span>
-              <b>Keys &amp;<br />Wallets</b>
+              <span className="mini-icon violet">
+                <KeyRound size={23} />
+              </span>
+              <b>
+                Keys &amp;
+                <br />
+                Wallets
+              </b>
             </div>
 
             <div className="floating-label label-bottom">
-              <span className="mini-icon cyan"><Watch size={25} /></span>
-              <b>Kids<br />Wristband</b>
+              <span className="mini-icon cyan">
+                <Watch size={25} />
+              </span>
+              <b>
+                Kids
+                <br />
+                Wristband
+              </b>
             </div>
 
             <img
@@ -241,9 +307,15 @@ export default function HomePage() {
               Scan. Connect. Help.
             </div>
 
-            <div className="spark spark-a" aria-hidden="true">✦</div>
-            <div className="spark spark-b" aria-hidden="true">✧</div>
-            <div className="spark spark-c" aria-hidden="true">✦</div>
+            <div className="spark spark-a" aria-hidden="true">
+              ✦
+            </div>
+            <div className="spark spark-b" aria-hidden="true">
+              ✧
+            </div>
+            <div className="spark spark-c" aria-hidden="true">
+              ✦
+            </div>
           </div>
         </section>
 
@@ -346,7 +418,8 @@ export default function HomePage() {
               </video>
             </div>
             <p className="raksh-demo-caption">
-              RakshTag — helping families and belongings reconnect, one scan at a time.
+              RakshTag — helping families and belongings reconnect, one scan at
+              a time.
             </p>
           </section>
         </div>

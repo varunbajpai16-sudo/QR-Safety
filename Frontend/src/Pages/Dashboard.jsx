@@ -1,4 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import {
+  socket,
+  connectSocket,
+  disconnectSocket,
+} from "../services/socket.js";
 import {
   ShieldCheck,
   LayoutDashboard,
@@ -149,13 +155,33 @@ const navItems = [
 ];
 
 export default function Dashboard() {
+  // Authenticated Google user from the Redux user slice.
+  const { user } = useSelector((state) => state.user);
+
+  const displayName =
+    user?.name?.trim() || user?.email?.split("@")[0] || "User";
+  const userEmail = user?.email || "No email available";
+  const profileImage = user?.avatar || user?.picture || user?.photoURL;
+  const userInitials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || "U";
   const [activePage, setActivePage] = useState("Overview");
   const [items, setItems] = useState(initialItems);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [showCreate, setShowCreate] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
+  const [showMobileMore, setShowMobileMore] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [liveScans, setLiveScans] = useState([]);
+  const [unreadScans, setUnreadScans] = useState(0);
+  const [socketConnected, setSocketConnected] = useState(socket.connected);
+  const [locationSearch, setLocationSearch] = useState("");
+  const [selectedLocationScanId, setSelectedLocationScanId] = useState(null);
+  const seenScanEvents = useRef(new Map());
   const [selectedItem, setSelectedItem] = useState(null);
   const [qrPreviewItem, setQrPreviewItem] = useState(null);
   const [toast, setToast] = useState("");
@@ -192,6 +218,104 @@ export default function Dashboard() {
   const notify = (message) => {
     setToast(message);
     window.setTimeout(() => setToast(""), 2800);
+  };
+
+  // Listen for real-time QR scan events sent by the backend.
+  useEffect(() => {
+    const handleConnect = () => setSocketConnected(true);
+    const handleDisconnect = () => setSocketConnected(false);
+
+    const handleQRScan = (payload = {}) => {
+      // Ignore duplicate deliveries of the same scan event.
+      const eventTime = payload.scannedAt || "";
+      const locationKey = payload.location
+        ? `${payload.location.latitude},${payload.location.longitude}`
+        : "no-location";
+      const dedupeKey = payload.scanId
+        ? String(payload.scanId)
+        : `${payload.itemName || "tag"}|${locationKey}|${Math.floor(new Date(eventTime).getTime() / 2000)}`;
+
+      if (seenScanEvents.current.has(dedupeKey)) {
+        console.warn("⚠️ Duplicate QR scan event ignored:", dedupeKey);
+        return;
+      }
+      seenScanEvents.current.set(dedupeKey, Date.now());
+      if (seenScanEvents.current.size > 100) {
+        const oldestKey = seenScanEvents.current.keys().next().value;
+        seenScanEvents.current.delete(oldestKey);
+      }
+
+      console.log("🔔 QR SCAN EVENT RECEIVED:", payload);
+      const scan = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        title: payload.title || "RAKSHTAG Alert",
+        message: payload.message || "Someone scanned your QR code!",
+        itemName: payload.itemName || "Your RakshTag",
+        scannedAt: payload.scannedAt || new Date().toISOString(),
+        location: payload.location || null,
+      };
+
+      setLiveScans((previous) => [scan, ...previous].slice(0, 50));
+      setUnreadScans((previous) => previous + 1);
+      setToast(`${scan.itemName} was scanned!`);
+      window.setTimeout(() => setToast(""), 3500);
+
+      // Show a native browser alert only if permission was already granted.
+      if (
+        document.hidden &&
+        "Notification" in window &&
+        Notification.permission === "granted"
+      ) {
+        new Notification(scan.title, {
+          body: scan.location
+            ? `${scan.itemName} was scanned. Location received.`
+            : `${scan.itemName} was scanned. Location was not shared.`,
+        });
+      }
+    };
+
+    socket.on("connect", handleConnect);
+    socket.on("disconnect", handleDisconnect);
+    socket.on("qr-scanned", handleQRScan);
+
+    connectSocket();
+    setSocketConnected(socket.connected);
+
+    return () => {
+      socket.off("connect", handleConnect);
+      socket.off("disconnect", handleDisconnect);
+      socket.off("qr-scanned", handleQRScan);
+      disconnectSocket();
+    };
+  }, []);
+
+  const formatScanTime = (value) => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? "Just now"
+      : date.toLocaleString();
+  };
+
+  const getScanMapUrl = (location) => {
+    if (
+      !location ||
+      !Number.isFinite(Number(location.latitude)) ||
+      !Number.isFinite(Number(location.longitude))
+    ) {
+      return null;
+    }
+
+    return `https://www.google.com/maps?q=${Number(location.latitude)},${Number(location.longitude)}`;
+  };
+
+  const getOSMEmbedUrl = (location) => {
+    if (!location) return null;
+    const lat = Number(location.latitude);
+    const lon = Number(location.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    const delta = 0.008;
+    const bbox = `${lon - delta}%2C${lat - delta}%2C${lon + delta}%2C${lat + delta}`;
+    return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lon}`;
   };
 
   const handleCreate = (e) => {
@@ -598,6 +722,24 @@ export default function Dashboard() {
           color: #9aa5b7;
           font-size: 10px;
           margin-top: 3px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .profile-avatar,
+        .top-user-avatar {
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+
+        .profile-avatar img,
+        .top-user-avatar img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          border-radius: inherit;
         }
 
         .sidebar-logout {
@@ -2159,6 +2301,144 @@ export default function Dashboard() {
          .overview-family-right { width:100%; justify-content:space-between; }
        }
 
+       /* Mobile-first finishing pass: comfortable spacing, touch targets and no page overflow */
+       .mobile-sidebar-backdrop { display:none; }
+       @media (max-width: 900px) {
+         .mobile-sidebar-backdrop {
+           display:block; position:fixed; inset:0; z-index:29;
+           border:0; background:rgba(13,25,48,.38); backdrop-filter:blur(2px);
+         }
+         .dash-sidebar { width:min(290px,86vw); padding:22px 16px; overflow-y:auto; }
+         .dash-sidebar.open { box-shadow:18px 0 45px rgba(12,29,61,.18); }
+         .dash-main { width:100%; }
+         .dash-topbar { padding-left:20px; padding-right:20px; }
+       }
+       @media (max-width: 700px) {
+         .qr-dashboard { min-height:100dvh; overflow-x:hidden; }
+         .dash-main { min-width:0; width:100%; }
+         .dash-topbar { height:64px; padding:0 13px; gap:8px; }
+         .topbar-left { min-width:0; gap:8px; }
+         .topbar-left h1 { font-size:14px; line-height:1.25; }
+         .topbar-left p { font-size:9px; margin-top:2px; }
+         .mobile-menu { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; border-radius:11px; background:#f2f6fc; }
+         .topbar-actions { gap:7px; }
+         .icon-btn { width:40px; height:40px; min-width:40px; }
+         .top-user { padding-left:7px; border-left:0; }
+         .top-user-avatar { width:34px; height:34px; }
+         .dash-content { width:100%; max-width:100%; padding:19px 13px calc(34px + env(safe-area-inset-bottom)); }
+         .welcome-row { margin-bottom:19px; gap:13px; }
+         .welcome-row h2 { font-size:clamp(20px,6vw,25px); line-height:1.2; }
+         .welcome-row p { font-size:11px; line-height:1.6; }
+         .primary-btn, .secondary-btn, .status-manage, .banner-action { min-height:44px; justify-content:center; }
+         .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+         .stat-card { min-width:0; padding:12px; border-radius:14px; }
+         .stat-value { font-size:22px; }
+         .stat-label { font-size:9px; line-height:1.4; }
+         .stat-description { font-size:9px; line-height:1.4; }
+         .stat-top { gap:6px; margin-bottom:10px; }
+         .stat-icon { width:32px; height:32px; }
+         .overview-grid, .overview-main-grid, .location-map-layout { grid-template-columns:minmax(0,1fr); gap:13px; }
+         .dash-panel, .simple-page-panel { min-width:0; border-radius:15px; }
+         .panel-heading { gap:8px; padding:15px 13px; }
+         .panel-heading h3 { font-size:13px; }
+         .panel-heading p { font-size:10px; line-height:1.45; }
+         .view-all-btn { white-space:nowrap; font-size:10px; }
+         .table-toolbar { display:flex; flex-wrap:wrap; gap:9px; padding:0 12px 13px; }
+         .table-search { width:100%; min-width:0; height:42px; }
+         .filter-select { min-height:40px; max-width:100%; }
+         .table-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+         .qr-table { min-width:650px; }
+         .qr-table th, .qr-table td { padding:12px 10px; white-space:nowrap; }
+         .table-footer { padding:12px; font-size:10px; }
+         .activity-item { gap:10px; padding:13px 12px; }
+         .activity-info { min-width:0; }
+         .activity-info strong { font-size:11px; overflow-wrap:anywhere; }
+         .activity-info p, .activity-time { font-size:10px; line-height:1.5; }
+         .family-grid { grid-template-columns:minmax(0,1fr); gap:10px; padding:0 12px 13px; }
+         .safety-banner { gap:13px; border-radius:15px; }
+         .banner-action { width:100%; }
+         .settings-row { align-items:flex-start; gap:12px; padding:15px 13px; }
+         .settings-row > div { min-width:0; }
+         .settings-row strong { font-size:12px; }
+         .settings-row span { font-size:10px; line-height:1.5; }
+         .shop-hero { grid-template-columns:minmax(0,1fr); padding:23px 19px; border-radius:18px; }
+         .shop-hero h2 { font-size:30px; }
+         .shop-hero-art { min-height:155px; }
+         .shop-hero-points { gap:10px 14px; font-size:10px; }
+         .shop-section-heading { align-items:flex-start; flex-direction:column; gap:12px; margin:24px 0 14px; }
+         .shop-section-heading h2 { font-size:21px; }
+         .shop-cart-button { width:100%; justify-content:center; min-height:44px; }
+         .band-product-grid { grid-template-columns:minmax(0,1fr); gap:13px; }
+         .band-product-card { border-radius:16px; }
+         .product-art { height:165px; }
+         .location-map-layout { margin-bottom:13px; }
+         .map-empty-state { height:300px; }
+         .map-live-label { white-space:normal; }
+         .location-history-panel, .location-summary-panel, .location-map-panel { min-width:0; }
+         .notification-popover { position:fixed; top:68px; right:10px; left:10px; width:auto; max-width:none; }
+         .create-modal, .item-modal, .qr-preview-modal { width:calc(100vw - 24px); max-width:480px; max-height:calc(100dvh - 24px); overflow-y:auto; padding:19px; border-radius:18px; }
+         .modal-backdrop { padding:12px; align-items:center; overflow-y:auto; }
+         .modal-actions, .qr-preview-actions { flex-wrap:wrap; gap:9px; }
+         .modal-actions > *, .qr-preview-actions > * { flex:1 1 130px; }
+         .form-control { min-height:44px; font-size:16px; }
+         .dash-toast { bottom:calc(14px + env(safe-area-inset-bottom)); left:12px; right:12px; width:auto; max-width:none; transform:none; white-space:normal; justify-content:center; text-align:center; font-size:11px; }
+       }
+       @media (max-width: 420px) {
+         .dash-content { padding-left:10px; padding-right:10px; }
+         .dash-topbar { padding-left:9px; padding-right:9px; }
+         .topbar-left h1 { font-size:13px; }
+         .topbar-left p { display:none; }
+         .topbar-actions { gap:4px; }
+         .top-user { padding-left:2px; }
+         .stats-grid { gap:8px; }
+         .stat-card { padding:10px; }
+         .stat-value { font-size:20px; }
+         .overview-tag-row { min-width:0; }
+         .overview-tag-meta { min-width:0; }
+         .overview-tag-meta strong { overflow-wrap:anywhere; }
+         .overview-family-right { align-items:stretch; flex-direction:column; }
+         .overview-family-right .secondary-btn { justify-content:center; min-height:42px; }
+         .map-empty-state { height:260px; }
+       }
+       @media (max-width: 350px) {
+         .top-user { display:none; }
+         .stats-grid { grid-template-columns:1fr; }
+         .welcome-row h2 { font-size:20px; }
+       }
+
+       /* Compact bottom navigation for phones */
+       .mobile-bottom-nav, .mobile-more-menu { display:none; }
+       @media (max-width: 700px) {
+         .dash-sidebar { display:none !important; }
+         .mobile-sidebar-backdrop, .mobile-menu { display:none !important; }
+         .mobile-bottom-nav {
+           position:fixed; display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+           left:0; right:0; bottom:0; z-index:60;
+           padding:8px 5px calc(8px + env(safe-area-inset-bottom));
+           background:rgba(255,255,255,.97); border-top:1px solid #e3eaf4;
+           box-shadow:0 -8px 28px rgba(20,40,80,.09); backdrop-filter:blur(14px);
+         }
+         .mobile-bottom-nav button {
+           min-width:0; min-height:51px; border:0; background:transparent;
+           color:#8491a8; display:flex; flex-direction:column; align-items:center;
+           justify-content:center; gap:4px; border-radius:11px;
+           font:700 8px 'Manrope',sans-serif; cursor:pointer; padding:4px 1px;
+         }
+         .mobile-bottom-nav button.active { color:#1678df; background:#eef6ff; }
+         .mobile-bottom-nav button svg { width:19px; height:19px; flex:none; }
+         .mobile-bottom-nav button span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+         .mobile-more-menu {
+           display:flex; position:fixed; z-index:61; right:9px;
+           bottom:calc(76px + env(safe-area-inset-bottom)); width:min(210px,65vw);
+           flex-direction:column; padding:7px; border:1px solid #e2eaf5;
+           border-radius:15px; background:#fff; box-shadow:0 12px 35px rgba(15,35,70,.17);
+         }
+         .mobile-more-menu button { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 12px; border:0; border-radius:10px; background:#fff; color:#263653; font:700 12px 'Manrope',sans-serif; text-align:left; }
+         .mobile-more-menu button:active { background:#f0f6ff; }
+         .dash-content { padding-bottom:calc(100px + env(safe-area-inset-bottom)); }
+         .dash-toast { bottom:calc(78px + env(safe-area-inset-bottom)); }
+       }
+
      `}</style>
 
       {/* Sidebar */}
@@ -2236,10 +2516,16 @@ export default function Dashboard() {
         </div>
 
         <div className="sidebar-profile">
-          <div className="profile-avatar">VB</div>
+          <div className="profile-avatar">
+            {profileImage ? (
+              <img src={profileImage} alt={`${displayName} profile`} />
+            ) : (
+              userInitials
+            )}
+          </div>
           <div className="profile-meta">
-            <strong>Welcome User</strong>
-            <span>Personal Account</span>
+            <strong>{displayName}</strong>
+            <span title={userEmail}>{userEmail}</span>
           </div>
           <button
             className="sidebar-logout"
@@ -2250,6 +2536,14 @@ export default function Dashboard() {
           </button>
         </div>
       </aside>
+      {showSidebar && (
+        <button
+          type="button"
+          className="mobile-sidebar-backdrop"
+          aria-label="Close navigation menu"
+          onClick={() => setShowSidebar(false)}
+        />
+      )}
 
       {/* Main */}
       <main className="dash-main">
@@ -2277,29 +2571,64 @@ export default function Dashboard() {
             <div className="notification-wrap">
               <button
                 className="icon-btn"
-                onClick={() =>
-                  setShowNotifications(!showNotifications)
-                }
+                onClick={() => {
+                  setShowNotifications((open) => !open);
+                  setUnreadScans(0);
+                }}
               >
                 <Bell size={18} />
-                <span className="notification-dot" />
+                {unreadScans > 0 && <span className="notification-dot" />}
               </button>
 
               {showNotifications && (
                 <div className="notification-popover">
-                  <strong>Notifications</strong>
-                  <p>
-                    Your dashboard is ready. New scan notifications will
-                    appear here when your backend is connected.
-                  </p>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                    <strong>Scan notifications</strong>
+                    <span style={{ fontSize: 10, color: socketConnected ? "#159866" : "#d28a36" }}>
+                      {socketConnected ? "● Live" : "● Reconnecting"}
+                    </span>
+                  </div>
+
+                  {liveScans.length === 0 ? (
+                    <p>No QR scans received yet. New scans will appear here in real time.</p>
+                  ) : (
+                    <div style={{ maxHeight: 280, overflowY: "auto", marginTop: 10 }}>
+                      {liveScans.slice(0, 8).map((scan) => {
+                        const mapUrl = getScanMapUrl(scan.location);
+                        return (
+                          <div key={scan.id} style={{ padding: "11px 0", borderTop: "1px solid #edf0f6" }}>
+                            <strong style={{ display: "block" }}>{scan.itemName} scanned</strong>
+                            <p style={{ margin: "4px 0" }}>
+                              {scan.location ? "Scanner location received" : "Location not shared"}
+                            </p>
+                            <span style={{ fontSize: 9, color: "#a7b0bf" }}>
+                              {formatScanTime(scan.scannedAt)}
+                            </span>
+                            {mapUrl && (
+                              <button type="button" onClick={() => setActivePage("Location Map")}
+                                style={{ display: "block", marginTop: 6, border: 0, padding: 0, background: "none", color: "#079be8", fontSize: 10, fontWeight: 800, cursor: "pointer" }}>
+                                View on dashboard map
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
 
             <div className="top-user">
-              <div className="top-user-avatar">VB</div>
+              <div className="top-user-avatar">
+                {profileImage ? (
+                  <img src={profileImage} alt={`${displayName} profile`} />
+                ) : (
+                  userInitials
+                )}
+              </div>
               <div>
-                <strong>Welcome User</strong>
+                <strong>{displayName}</strong>
                 <span>Account Owner</span>
               </div>
               <ChevronDown size={14} color="#9aa5b7" />
@@ -2313,7 +2642,7 @@ export default function Dashboard() {
               <section className="overview-intro">
                 <div>
                   <span className="eyebrow">YOUR SAFETY SPACE</span>
-                  <h2>Everything important, at a glance.</h2>
+                  <h2>Welcome, {displayName}!</h2>
                   <p>Manage your family bands and belongings from one place.</p>
                 </div>
                 <button className="primary-btn" onClick={() => setShowCreate(true)}>
@@ -2382,7 +2711,24 @@ export default function Dashboard() {
                     <button className="view-all-btn" onClick={() => setActivePage("Scan Activity")}>See all <ChevronRight size={15}/></button>
                   </div>
                   <div className="activity-list">
-                    {activities.slice(0, 3).map((activity) => (
+                    {liveScans.length > 0 ? liveScans.slice(0, 3).map((scan) => (
+                      <div className="activity-item" key={scan.id}>
+                        <div className={`activity-icon ${scan.location ? "success" : ""}`}>
+                          {scan.location ? <MapPin size={17}/> : <ScanLine size={17}/>}
+                        </div>
+                        <div className="activity-info">
+                          <strong>{scan.itemName}</strong>
+                          <p>{scan.location ? "Location received" : "QR scanned · Location not shared"}</p>
+                          <span className="activity-time">{formatScanTime(scan.scannedAt)}</span>
+                          {getScanMapUrl(scan.location) && (
+                            <button type="button" onClick={() => setActivePage("Location Map")}
+                              style={{ display: "inline-block", marginTop: 6, border: 0, padding: 0, background: "none", color: "#079be8", fontSize: 10, fontWeight: 800, cursor: "pointer" }}>
+                              View on dashboard map
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )) : activities.slice(0, 3).map((activity) => (
                       <div className="activity-item" key={activity.id}>
                         <div className={`activity-icon ${activity.type === "success" ? "success" : ""}`}>
                           {activity.type === "success" ? <MapPin size={17}/> : <ScanLine size={17}/>}
@@ -2412,7 +2758,7 @@ export default function Dashboard() {
                 </div>
               </section>
 
-              <p className="overview-demo-note"><AlertCircle size={13}/> Sample dashboard activity is currently shown. Connect your backend to display live scans and notifications.</p>
+              <p className="overview-demo-note"><AlertCircle size={13}/> {socketConnected ? "Live scan notifications are connected." : "Waiting for the real-time server connection. Keep this dashboard open to receive instant scan alerts."}</p>
             </>
           )}
 
@@ -2512,48 +2858,119 @@ export default function Dashboard() {
             <>
               <section className="welcome-row">
                 <div>
-                  <h2>Child scan locations</h2>
-                  <p>See where a QR code was scanned when the finder chooses to share their location.</p>
+                  <h2>Find your child</h2>
+                  <p>Search a child or QR tag and view the latest location shared when its QR code was scanned.</p>
                 </div>
-                <span className="status-pill active"><MapPin size={13} /> Location sharing</span>
+                <span className="status-pill active"><MapPin size={13} /> Scan-based location</span>
               </section>
 
-              <div className="location-map-layout">
-                <div className="dash-panel location-map-panel">
-                  <div className="panel-heading">
-                    <div>
-                      <h3>Scan location map</h3>
-                      <p>Map pins will appear here after a scan location is received.</p>
-                    </div>
-                    <span className="map-live-label"><i /> Waiting for scan</span>
-                  </div>
-                  <div className="map-empty-state">
-                    <div className="map-road map-road-one" />
-                    <div className="map-road map-road-two" />
-                    <div className="map-road map-road-three" />
-                    <div className="map-water" />
-                    <div className="map-empty-pin"><MapPin size={25} /></div>
-                    <div className="map-empty-message">
-                      <div className="map-empty-icon"><MapPin size={22} /></div>
-                      <strong>No shared scan location yet</strong>
-                      <span>When someone scans the child's QR code and allows location access, the scan point will show on this map.</span>
-                    </div>
-                    <span className="map-attribution">Map preview · Location data not connected</span>
-                  </div>
-                </div>
-
-                <div className="dash-panel location-summary-panel">
-                  <div className="panel-heading"><div><h3>Latest location</h3><p>Most recent QR scan with location sharing.</p></div></div>
-                  <div className="location-empty-row"><div className="location-empty-icon"><Clock size={19} /></div><div><strong>Waiting for first location</strong><span>No GPS coordinates have been received.</span></div></div>
-                  <div className="location-privacy-note"><ShieldCheck size={18} /><p><strong>Privacy first</strong><br />The person scanning the QR code must grant location permission. A scan does not provide continuous GPS tracking.</p></div>
+              <div className="dash-panel" style={{ padding: 18, marginBottom: 18 }}>
+                <label htmlFor="child-location-search" style={{ display: "block", fontSize: 12, fontWeight: 800, marginBottom: 9 }}>
+                  Search child / QR tag
+                </label>
+                <div className="table-search" style={{ width: "100%", maxWidth: 460, height: 42 }}>
+                  <Search size={16} />
+                  <input
+                    id="child-location-search"
+                    value={locationSearch}
+                    onChange={(e) => setLocationSearch(e.target.value)}
+                    placeholder="Enter child name or tag name..."
+                    aria-label="Search child or QR tag location"
+                  />
                 </div>
               </div>
 
-              <div className="dash-panel location-history-panel">
-                <div className="panel-heading"><div><h3>Location history</h3><p>Each scan will be listed with its shared location and timestamp.</p></div></div>
-                <div className="location-history-empty"><MapPin size={18} /><span>Scan locations will appear here after your QR scan page and backend are connected.</span></div>
+              {(() => {
+                const locatedScans = liveScans.filter((scan) =>
+                  scan.location &&
+                  Number.isFinite(Number(scan.location.latitude)) &&
+                  Number.isFinite(Number(scan.location.longitude))
+                );
+                const matchingScans = locatedScans.filter((scan) =>
+                  scan.itemName.toLowerCase().includes(locationSearch.trim().toLowerCase())
+                );
+                const selectedScan =
+                  matchingScans.find((scan) => scan.id === selectedLocationScanId) ||
+                  matchingScans[0] ||
+                  null;
+                const mapUrl = selectedScan ? getOSMEmbedUrl(selectedScan.location) : null;
+
+                return (
+                  <div className="location-map-layout">
+                    <div className="dash-panel location-map-panel">
+                      <div className="panel-heading">
+                        <div>
+                          <h3>{selectedScan ? `Location: ${selectedScan.itemName}` : "Child scan location"}</h3>
+                          <p>{selectedScan ? `Last shared ${formatScanTime(selectedScan.scannedAt)}` : "Select a child/tag with a shared scan location."}</p>
+                        </div>
+                        <span className={`status-pill ${selectedScan ? "active" : "inactive"}`}>
+                          {selectedScan ? "Location received" : "No location"}
+                        </span>
+                      </div>
+                      {mapUrl ? (
+                        <iframe
+                          title={`Scanner location for ${selectedScan.itemName}`}
+                          src={mapUrl}
+                          width="100%"
+                          height="430"
+                          style={{ border: 0, display: "block" }}
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                        />
+                      ) : (
+                        <div className="map-empty-state">
+                          <div className="map-empty-pin"><MapPin size={25} /></div>
+                          <div className="map-empty-message">
+                            <div className="map-empty-icon"><Search size={22} /></div>
+                            <strong>{locatedScans.length === 0 ? "No shared scan location yet" : "No matching child or QR tag"}</strong>
+                            <span>{locatedScans.length === 0
+                              ? "When someone scans the child's QR code and allows location access, the scan point will appear here."
+                              : "Try another name or tag. Only scans with shared coordinates can be shown."}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="dash-panel location-summary-panel">
+                      <div className="panel-heading">
+                        <div><h3>Children / tagged items</h3><p>{matchingScans.length} matching location record(s)</p></div>
+                      </div>
+                      {matchingScans.length === 0 ? (
+                        <div className="location-history-empty"><MapPin size={18} /><span>No matching location records.</span></div>
+                      ) : (
+                        <div className="activity-list">
+                          {matchingScans.map((scan) => (
+                            <button
+                              type="button"
+                              key={scan.id}
+                              onClick={() => setSelectedLocationScanId(scan.id)}
+                              style={{
+                                width: "100%", textAlign: "left", border: 0,
+                                borderBottom: "1px solid #f0f2f7", background:
+                                  selectedScan?.id === scan.id ? "#eef8ff" : "#fff",
+                                padding: "13px 8px", display: "flex", gap: 10,
+                                alignItems: "center", cursor: "pointer", fontFamily: "inherit"
+                              }}
+                            >
+                              <span className="activity-icon success"><MapPin size={17} /></span>
+                              <span style={{ flex: 1, minWidth: 0 }}>
+                                <strong style={{ display: "block", fontSize: 11 }}>{scan.itemName}</strong>
+                                <span className="activity-time">{formatScanTime(scan.scannedAt)}</span>
+                              </span>
+                              <ChevronRight size={16} />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <div className="location-privacy-note"><ShieldCheck size={18} /><p><strong>Privacy first</strong><br />This shows the location shared at the time of a QR scan. It is not continuous GPS tracking.</p></div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div className="modal-note" style={{ marginTop: 18 }}>
+                <AlertCircle size={15} /> Location is available only when the person scanning grants browser location permission. This map stays inside your dashboard; it does not redirect to Google Maps.
               </div>
-              <div className="modal-note" style={{ marginTop: 18 }}><AlertCircle size={15} /> This is the dashboard map interface. To display real scan pins, the public QR landing page must request geolocation permission and securely send the coordinates, QR ID, and scan time to your backend.</div>
             </>
           )}
 
@@ -2570,39 +2987,53 @@ export default function Dashboard() {
                 <div className="panel-heading">
                   <div>
                     <h3>Recent Activity</h3>
-                    <p>Example activity data for the dashboard.</p>
+                    <p>{liveScans.length ? "Live QR scan events received through Socket.IO." : "Waiting for live QR scan events."}</p>
                   </div>
-                  <span className="status-pill active">Latest events</span>
+                  <span className={`status-pill ${socketConnected ? "active" : "inactive"}`}>
+                    {socketConnected ? "Live connection" : "Disconnected"}
+                  </span>
                 </div>
 
                 <div className="activity-list">
-                  {activities.map((activity) => (
-                    <div className="activity-item" key={activity.id}>
-                      <div
-                        className={`activity-icon ${
-                          activity.type === "success" ? "success" : ""
-                        }`}
-                      >
-                        {activity.type === "success" ? (
-                          <MapPin size={18} />
-                        ) : (
-                          <ScanLine size={18} />
-                        )}
-                      </div>
-                      <div className="activity-info">
-                        <strong>{activity.name}</strong>
-                        <p>{activity.code}</p>
-                        <p>{activity.location}</p>
-                        <span className="activity-time">
-                          {activity.time}
-                        </span>
-                        <div className="activity-status">
-                          {activity.status}
+                  {liveScans.length > 0 ? (
+                    liveScans.map((scan) => {
+                      const mapUrl = getScanMapUrl(scan.location);
+                      return (
+                        <div className="activity-item" key={scan.id}>
+                          <div className={`activity-icon ${scan.location ? "success" : ""}`}>
+                            {scan.location ? <MapPin size={18} /> : <ScanLine size={18} />}
+                          </div>
+                          <div className="activity-info">
+                            <strong>{scan.itemName} was scanned</strong>
+                            <p>{scan.location ? "Scanner location received" : "Location not shared"}</p>
+                            <span className="activity-time">{formatScanTime(scan.scannedAt)}</span>
+                            {mapUrl && (
+                              <button type="button" onClick={() => setActivePage("Location Map")}
+                                style={{ display: "inline-block", marginTop: 7, border: 0, padding: 0, background: "none", color: "#079be8", fontSize: 10, fontWeight: 800, cursor: "pointer" }}>
+                                View on dashboard map
+                              </button>
+                            )}
+                          </div>
                         </div>
+                      );
+                    })
+                  ) : (
+                    activities.map((activity) => (
+                      <div className="activity-item" key={activity.id}>
+                        <div className={`activity-icon ${activity.type === "success" ? "success" : ""}`}>
+                          {activity.type === "success" ? <MapPin size={18} /> : <ScanLine size={18} />}
+                        </div>
+                        <div className="activity-info">
+                          <strong>{activity.name}</strong>
+                          <p>{activity.code}</p>
+                          <p>{activity.location}</p>
+                          <span className="activity-time">{activity.time}</span>
+                          <div className="activity-status">{activity.status}</div>
+                        </div>
+                        <ChevronRight size={17} color="#a0aabd" />
                       </div>
-                      <ChevronRight size={17} color="#a0aabd" />
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </div>
 
@@ -2666,7 +3097,7 @@ export default function Dashboard() {
                 <div className="settings-row">
                   <div>
                     <strong>Account Name</strong>
-                    <span>Welcome User</span>
+                    <span>{displayName}</span>
                   </div>
                   <button
                     className="secondary-btn"
@@ -2679,7 +3110,7 @@ export default function Dashboard() {
                 <div className="settings-row">
                   <div>
                     <strong>Email Address</strong>
-                    <span>Connect your account email here</span>
+                    <span>{userEmail}</span>
                   </div>
                   <CheckCircle2 size={18} color="#159866" />
                 </div>
@@ -2964,6 +3395,48 @@ export default function Dashboard() {
           </div>
         </div>
       )}
+
+      {showMobileMore && (
+        <div className="mobile-more-menu">
+          <button onClick={() => { setActivePage("Order a Band"); setShowMobileMore(false); }}>
+            <ShoppingBag size={17} /> Order a Band
+          </button>
+          <button onClick={() => { setActivePage("Settings"); setShowMobileMore(false); }}>
+            <Settings size={17} /> Settings
+          </button>
+        </div>
+      )}
+
+      <nav className="mobile-bottom-nav" aria-label="Mobile dashboard navigation">
+        {[
+          { label: "Overview", icon: LayoutDashboard },
+          { label: "My QR Codes", icon: QrCode },
+          { label: "Family Safety", icon: Users },
+          { label: "Scan Activity", icon: Activity },
+          { label: "Location Map", icon: MapPin },
+        ].map((nav) => {
+          const Icon = nav.icon;
+          return (
+            <button
+              key={nav.label}
+              className={activePage === nav.label ? "active" : ""}
+              onClick={() => { setActivePage(nav.label); setShowMobileMore(false); }}
+              aria-current={activePage === nav.label ? "page" : undefined}
+            >
+              <Icon />
+              <span>{nav.label === "My QR Codes" ? "QR Codes" : nav.label === "Family Safety" ? "Family" : nav.label === "Scan Activity" ? "Activity" : nav.label === "Location Map" ? "Location" : "Home"}</span>
+            </button>
+          );
+        })}
+        <button
+          className={showMobileMore || activePage === "Order a Band" || activePage === "Settings" ? "active" : ""}
+          onClick={() => setShowMobileMore((value) => !value)}
+          aria-expanded={showMobileMore}
+        >
+          <MoreHorizontal />
+          <span>More</span>
+        </button>
+      </nav>
 
       {toast && (
         <div className="dash-toast">

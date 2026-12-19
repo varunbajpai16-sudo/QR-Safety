@@ -1,0 +1,9 @@
+
+import { configureStore } from "@reduxjs/toolkit";
+import userReducer from "../features/auth.slice.js";
+
+export const store = configureStore({
+  reducer: {
+    user: userReducer,
+  },
+});
